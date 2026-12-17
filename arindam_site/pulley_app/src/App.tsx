@@ -84,7 +84,7 @@ export default function App() {
   const calculatePhysics = useCallback(
     (currentY1: number, currentY2: number, currentY3: number, currentV: number) => {
       const { m1, m2, m3, mPulley, friction, surfaceFriction, inclineAngle, inclineAngle2, gravity } = params;
-      const mode = state.mode;
+      const mode = state.mode === 'double_incline' ? 'table_2pulley' : state.mode;
 
       if (mode === 'double_atwood') {
         // Cascaded Double Atwood System
