@@ -142,54 +142,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           />
         </div>
 
-        {/* Surface Friction Controls */}
-        {false ? (
-          <div className="space-y-2 p-2 rounded-lg border border-[#D97706]/20 bg-[#D97706]/5 animate-fadeIn">
-            <div className="text-[10px] uppercase font-extrabold text-[#D97706] tracking-wider">
-              Dual Surface Friction (μ)
-            </div>
-            {/* Left Ramp Surface Friction */}
-            <div className="space-y-0.5">
-              <div className="flex justify-between items-center text-[10px]">
-                <span className={`font-semibold ${isLight ? 'text-[#334155]' : 'text-[#D5DDE6]'}`}>
-                  Left Ramp (μ<sub>1</sub>)
-                </span>
-                <span className={`font-mono font-bold ${isLight ? 'text-[#D97706]' : 'text-[#F59E0B]'}`}>
-                  {(params.surfaceFriction1 ?? 0.10).toFixed(2)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="1.0"
-                step="0.01"
-                value={params.surfaceFriction1 ?? 0.10}
-                onChange={(e) => onChangeParams({ surfaceFriction1: parseFloat(e.target.value) })}
-                className="w-full accent-[#D97706] h-1"
-              />
-            </div>
-            {/* Right Ramp Surface Friction */}
-            <div className="space-y-0.5">
-              <div className="flex justify-between items-center text-[10px]">
-                <span className={`font-semibold ${isLight ? 'text-[#334155]' : 'text-[#D5DDE6]'}`}>
-                  Right Ramp (μ<sub>2</sub>)
-                </span>
-                <span className={`font-mono font-bold ${isLight ? 'text-[#D97706]' : 'text-[#F59E0B]'}`}>
-                  {(params.surfaceFriction2 ?? 0.15).toFixed(2)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="1.0"
-                step="0.01"
-                value={params.surfaceFriction2 ?? 0.15}
-                onChange={(e) => onChangeParams({ surfaceFriction2: parseFloat(e.target.value) })}
-                className="w-full accent-[#D97706] h-1"
-              />
-            </div>
-          </div>
-        ) : hasSurfaceFriction ? (
+        {hasSurfaceFriction ? (
           <div className="space-y-1 animate-fadeIn">
             <div className="flex justify-between items-end">
               <label className={`text-xs font-semibold ${isLight ? 'text-[#334155]' : 'text-[#D5DDE6]'}`}>Surface Friction (μ<sub>k</sub>)</label>
@@ -215,48 +168,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <input type="range" min="-25" max="25" step="1" value={params.inclineAngle} onChange={e=>onChangeParams({inclineAngle:parseFloat(e.target.value)})} className="w-full accent-[#0284C7]"/>
           </div>
         )}
-        {/* Left Incline Angle Slider */}
-        {(state.mode === 'inclined') && (
-          <div className="space-y-1 animate-fadeIn">
-            <div className="flex justify-between items-end">
-              <label className={`text-xs font-semibold ${isLight ? 'text-[#334155]' : 'text-[#D5DDE6]'}`}>Left Angle (θ<sub>1</sub>)</label>
-              <span className={`font-mono text-xs font-bold ${isLight ? 'text-[#0284C7]' : 'text-[#38BDF8]'}`}>
-                {params.inclineAngle.toFixed(0)}°
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="90"
-              step="1"
-              value={params.inclineAngle}
-              onChange={(e) => onChangeParams({ inclineAngle: parseFloat(e.target.value) })}
-              className="w-full accent-[#0284C7]"
-            />
-          </div>
-        )}
-
-        {/* Right Incline Angle Slider (Double Incline) */}
-        {false && (
-          <div className="space-y-1 animate-fadeIn">
-            <div className="flex justify-between items-end">
-              <label className={`text-xs font-semibold ${isLight ? 'text-[#334155]' : 'text-[#D5DDE6]'}`}>Right Angle (θ<sub>2</sub>)</label>
-              <span className={`font-mono text-xs font-bold ${isLight ? 'text-[#E11D48]' : 'text-[#FB7185]'}`}>
-                {params.inclineAngle2.toFixed(0)}°
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="90"
-              step="1"
-              value={params.inclineAngle2}
-              onChange={(e) => onChangeParams({ inclineAngle2: parseFloat(e.target.value) })}
-              className="w-full accent-[#E11D48]"
-            />
-          </div>
-        )}
-
         {/* Gravity Select */}
         <div className="space-y-1">
           <div className="flex justify-between items-end">
