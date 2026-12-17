@@ -132,28 +132,35 @@ function drawIncline(){
  tag('One continuous rope · one fixed grooved sheave',550,45);
 }
 function drawPlatform(){
- const a=val('angle1')*Math.PI/180,leftX=265,rightX=835,midX=550,baseY=385,R=35;
+ const a=val('angle1')*Math.PI/180,leftX=265,rightX=835,midX=550,baseY=385,R=35,ropeLift=8;
  const ux=Math.cos(a),uy=-Math.sin(a),nx=-Math.sin(a),ny=-Math.cos(a),shift=clamp(S.q*55,-105,105);
- const surf=x=>baseY-(x-midX)*Math.tan(a),E1=[leftX,surf(leftX)],E2=[rightX,surf(rightX)];
+ const surf=x=>baseY-(x-midX)*Math.tan(a),P1=[leftX,surf(leftX)],P2=[rightX,surf(rightX)];
+ // Lift the rope slightly above the track edge so it is visibly distinct from the surface.
+ const E1=[P1[0]+nx*ropeLift,P1[1]+ny*ropeLift],E2=[P2[0]+nx*ropeLift,P2[1]+ny*ropeLift];
  const C1=[E1[0]+nx*R,E1[1]+ny*R],C2=[E2[0]+nx*R,E2[1]+ny*R];
  const bx=midX+shift*ux,by=baseY+shift*uy,bw=78,bh=56;
- const pL=[bx-ux*bw/2,by-uy*bw/2],pR=[bx+ux*bw/2,by+uy*bw/2],center=[bx+nx*bh/2,by+ny*bh/2];
- const leftSide=[C1[0]-R,C1[1]],rightSide=[C2[0]+R,C2[1]],y1=leftSide[1]+154-shift,y3=rightSide[1]+154+shift;
- ctx.fillStyle='#143d59';ctx.beginPath();ctx.moveTo(leftX,E1[1]);ctx.lineTo(rightX,E2[1]);ctx.lineTo(rightX,E2[1]+145);ctx.lineTo(leftX,E1[1]+145);ctx.closePath();ctx.fill();
- line([[leftX,E1[1]],[rightX,E2[1]]],'#a9dff0',8);
+ const center=[bx+nx*bh/2,by+ny*bh/2];
+ const pL=[bx-ux*bw/2+nx*ropeLift,by-uy*bw/2+ny*ropeLift];
+ const pR=[bx+ux*bw/2+nx*ropeLift,by+uy*bw/2+ny*ropeLift];
+ const leftSide=[C1[0]-R,C1[1]],rightSide=[C2[0]+R,C2[1]];
+ const y1=leftSide[1]+154-shift,y3=rightSide[1]+154+shift;
+ // Rigid track remains stationary while the centre block travels along it.
+ ctx.fillStyle='#143d59';ctx.beginPath();ctx.moveTo(P1[0],P1[1]);ctx.lineTo(P2[0],P2[1]);ctx.lineTo(P2[0],P2[1]+145);ctx.lineTo(P1[0],P1[1]+145);ctx.closePath();ctx.fill();
+ line([P1,P2],'#a9dff0',8);
  wheel(C1[0],C1[1],R,-S.rot);wheel(C2[0],C2[1],R,S.rot);
  block(center[0],center[1],bw,bh,'m₂','#a99af0',-a);
  block(leftSide[0],y1,58,52,'m₁',S.color);block(rightSide[0],y3,58,52,'m₃','#62c6e8');
- // Each rope is independent; draw them last so both ends remain visible on the block.
- line([pL,E1],'#ffe36b',2.5);
+ // Two independent ropes, each visibly lifted off the track and attached to a block side.
+ line([pL,E1],'#ffe36b',3.2);
  const a1=Math.atan2(E1[1]-C1[1],E1[0]-C1[0]);
- ctx.beginPath();ctx.arc(C1[0],C1[1],R,a1,Math.PI,false);ctx.strokeStyle='#ffe36b';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.stroke();
- line([leftSide,[leftSide[0],y1-27]],'#ffe36b',2.5);
- line([pR,E2],'#ffe36b',2.5);
+ ctx.beginPath();ctx.arc(C1[0],C1[1],R,a1,Math.PI,false);ctx.strokeStyle='#ffe36b';ctx.lineWidth=3.2;ctx.lineCap='round';ctx.stroke();
+ line([leftSide,[leftSide[0],y1-27]],'#ffe36b',3.2);
+ line([pR,E2],'#ffe36b',3.2);
  const a2=Math.atan2(E2[1]-C2[1],E2[0]-C2[0]);
- ctx.beginPath();ctx.arc(C2[0],C2[1],R,a2,0,true);ctx.strokeStyle='#ffe36b';ctx.lineWidth=2.5;ctx.stroke();
- line([rightSide,[rightSide[0],y3-27]],'#ffe36b',2.5);
- for(const p of [pL,pR]){ctx.beginPath();ctx.arc(p[0],p[1],3.4,0,Math.PI*2);ctx.fillStyle='#ffe36b';ctx.fill();ctx.strokeStyle='#182c3c';ctx.lineWidth=1;ctx.stroke()}
+ ctx.beginPath();ctx.arc(C2[0],C2[1],R,a2,0,true);ctx.strokeStyle='#ffe36b';ctx.lineWidth=3.2;ctx.stroke();
+ line([rightSide,[rightSide[0],y3-27]],'#ffe36b',3.2);
+ // High-contrast anchor eyes sit just outside the block's lower side corners.
+ for(const p of [pL,pR]){ctx.beginPath();ctx.arc(p[0],p[1],4,0,Math.PI*2);ctx.fillStyle='#ffe36b';ctx.fill();ctx.strokeStyle='#132333';ctx.lineWidth=1.4;ctx.stroke()}
  tag('Rigid tilting track · '+val('angle1')+'° · two independent ropes',550,65);
 }
 function drawTackle(){
