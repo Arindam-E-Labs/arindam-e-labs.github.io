@@ -695,13 +695,15 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
       const lastRightDist = d2 + (rightMasses.length - 1) * (massH + 8);
 
       // Rope eyes sit at the midpoint of each block's exposed width.
-      const wire1EndX = leftTangentX + lastLeftDist * dir1.x - (massW / 2) * dir1.x + (massH / 2) * norm1.x;
-      const wire1EndY = leftTangentY + lastLeftDist * dir1.y - (massW / 2) * dir1.y + (massH / 2) * norm1.y;
-      const wire2EndX = rightTangentX + lastRightDist * dir2.x + (massW / 2) * dir2.x + (massH / 2) * norm2.x;
-      const wire2EndY = rightTangentY + lastRightDist * dir2.y + (massW / 2) * dir2.y + (massH / 2) * norm2.y;
+      // Match the rope ends to the exact centre of each outermost mass face.
+      const wire1EndX = leftTangentX + lastLeftDist * dir1.x + (massH / 2) * norm1.x;
+      const wire1EndY = leftTangentY + lastLeftDist * dir1.y + (massH / 2) * norm1.y;
+      const wire2EndX = rightTangentX + lastRightDist * dir2.x + (massH / 2) * norm2.x;
+      const wire2EndY = rightTangentY + lastRightDist * dir2.y + (massH / 2) * norm2.y;
 
-      const leftArcAngle = -Math.PI / 2 - rad1;
-      const rightArcAngle = -Math.PI / 2 + rad2;
+      // Route the rope over the top of the wheel between its lower-rim tangencies.
+      const leftArcAngle = Math.PI / 2 + rad1;
+      const rightArcAngle = 5 * Math.PI / 2 - rad2;
       // Keep each straight run exactly parallel to, and visibly above, its ramp.
       const ropeOffset = 3;
       const ropeLeftTangentX = leftTangentX + ropeOffset * norm1.x;
