@@ -554,32 +554,17 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
         ctx.stroke();
         ctx.setLineDash([]);
       } else {
-        // Cases B, C, D: Solid, Unified Wedge / Ramp / Table Structure
+        // Draw the actual two ramp top faces through the pulley tangent points.
+        // The old polygon used the wheel apex as the ramp endpoint, leaving a large
+        // vertical gap between the track and the blocks resting on it.
         ctx.beginPath();
-        if (inclineAngle === 0 && inclineAngle2 === 0) {
-          ctx.moveTo(leftBotX, groundY);
-          ctx.lineTo(leftBotX, apexY);
-          ctx.lineTo(rightBotX, apexY);
-          ctx.lineTo(rightBotX, groundY);
-        } else if (inclineAngle === 0) {
-          ctx.moveTo(leftBotX, groundY);
-          ctx.lineTo(leftBotX, apexY);
-          ctx.lineTo(apexX, apexY);
-          ctx.lineTo(rightBotX, groundY);
-        } else if (inclineAngle2 === 0) {
-          ctx.moveTo(leftBotX, groundY);
-          ctx.lineTo(leftBotX, groundY);
-          ctx.lineTo(apexX, apexY);
-          ctx.lineTo(rightBotX, apexY);
-          ctx.lineTo(rightBotX, groundY);
-        } else {
-          ctx.moveTo(leftBotX, groundY);
-          ctx.lineTo(apexX, apexY);
-          ctx.lineTo(rightBotX, groundY);
-        }
+        ctx.moveTo(leftBotX, groundY);
+        ctx.lineTo(leftTopX, leftTopY);
+        ctx.lineTo(rightTopX, rightTopY);
+        ctx.lineTo(rightBotX, groundY);
         ctx.closePath();
 
-        const rampGrad = ctx.createLinearGradient(leftBotX, apexY, rightBotX, groundY);
+        const rampGrad = ctx.createLinearGradient(leftTopX, leftTopY, rightBotX, groundY);
         rampGrad.addColorStop(0, isLight ? '#E0F2FE' : '#1E293B');
         rampGrad.addColorStop(1, isLight ? '#BAE6FD' : '#0F172A');
         ctx.fillStyle = rampGrad;
