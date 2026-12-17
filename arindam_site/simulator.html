@@ -29,7 +29,7 @@ select,button{font:inherit;color:var(--ink);background:#193b52;border:1px solid 
 </section>
 <aside class="side">
  <section class="panel"><h2>Simulation controls</h2><div class="controls">
-  <div class="control" id="wheelControl"><label for="wheels">Pulley wheels</label><output id="wheelsV">4</output><input id="wheels" type="range" min="1" max="8" step="1" value="4"><small>Change the number of wheels in the pulley train.</small></div>
+  <div class="control" id="wheelControl"><label for="wheels">Pulley wheels</label><output id="wheelsV">4</output><input id="wheels" type="range" min="2" max="8" step="2" value="4"><small>Change the number of wheels in the pulley train.</small></div>
   <div class="control" id="angle1Control"><label for="angle1" id="angle1Label">Left incline angle</label><output id="angle1V">30°</output><input id="angle1" type="range" min="0" max="75" value="30"></div>
   <div class="control" id="angle2Control"><label for="angle2" id="angle2Label">Right incline angle</label><output id="angle2V">30°</output><input id="angle2" type="range" min="0" max="75" value="30"></div>
   <div class="control" id="m1Control"><label for="m1" id="m1Label">Left mass m₁</label><output id="m1V">3.0 kg</output><input id="m1" type="range" min=".2" max="12" step=".1" value="3"></div>
@@ -87,12 +87,12 @@ function physics(){
   TL=m1*(G+a);TR=m3*(G-a);T=(TL+TR)/2;
   description=Math.abs(a)<.005?'Static friction holds centre block':a>0?'Centre block moves right · right mass descends':'Centre block moves left · left mass descends';
  }else{
-  const n=wheels(),moving=Math.max(1,Math.floor(n/2)),MA=2*moving;drive=G*(m1-m2/MA);effMass=m1+m2/(MA*MA);
+  const n=wheels(),moving=n/2,MA=2*moving;drive=G*(m1-m2/MA);effMass=m1+m2/(MA*MA);
   const bearingLoss=fr*.02*Math.max(0,n-1)*m2*G/MA,drag=Math.abs(S.v)>.003?Math.sign(S.v)*bearingLoss:Math.abs(drive)<=bearingLoss?drive:Math.sign(drive)*bearingLoss;
   a=(drive-drag)/effMass;T=Math.max(0,m1*(G-a));TL=TR=T;
   description=Math.abs(a)<.005?'Pulley train balanced':'Effort mass '+(a>0?'descends · load rises':'rises · load descends');
  }
- return {a,T,TL,TR,drive,description,MA:S.mode==='tackle'?2*Math.max(1,Math.floor(wheels()/2)):1};
+ return {a,T,TL,TR,drive,description,MA:S.mode==='tackle'?wheels():1};
 }
 function update(){
  updateLabels();const p=physics();$('accel').textContent=fmt(Math.abs(p.a));$('velocity').textContent=fmt(Math.abs(S.v));$('tension').textContent=fmt(p.T);$('time').textContent=fmt(S.t);
@@ -149,35 +149,28 @@ function drawPlatform(){
  tag('Rigid tilting track · '+val('angle1')+'° · two independent ropes',550,65);
 }
 function drawTackle(){
- const total=wheels(),fixed=Math.ceil(total/2),moving=Math.floor(total/2),R=29,topY=150,MA=Math.max(1,2*moving),lowerY=390-clamp(S.q*38/MA,-75,75),pitch=Math.min(100,620/Math.max(1,fixed));
- const count=Math.max(fixed,moving),xs=Array.from({length:count},(_,i)=>550-(count-1)*pitch/2+i*pitch),fx=xs.slice(0,fixed),mx=xs.slice(0,moving);
- line([[fx[0]-R-18,topY-R-22],[fx[fixed-1]+R+18,topY-R-22]],'#718fa1',9);
- if(moving)line([[mx[0]-R-18,lowerY+R+22],[mx[moving-1]+R+18,lowerY+R+22]],'#718fa1',9);
- const rope=(pts)=>line(pts,'#f7d75c',2.3);
- // Reeving path: dead-end on the upper block, around each lower sheave,
- // up over each upper sheave, then down as the effort end.
- if(moving){
-  rope([[fx[0]-R-18,topY-R-22],[mx[0]-R,lowerY]]);
-  for(let i=0;i<moving;i++){
-   const x=mx[i];
-   ctx.beginPath();ctx.arc(x,lowerY,R,Math.PI,0,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
-   rope([[x+R,lowerY],[fx[i]+R,topY]]);
-   ctx.beginPath();ctx.arc(fx[i],topY,R,0,Math.PI,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
-   if(i+1<moving)rope([[fx[i]-R,topY],[mx[i+1]-R,lowerY]]);
-  }
-  let endX=fx[moving-1]-R;
-  if(fixed>moving){const x=fx[fixed-1];rope([[endX,topY],[x+R,topY]]);ctx.beginPath();ctx.arc(x,topY,R,0,Math.PI,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();endX=x-R}
-  rope([[endX,topY],[endX,topY+220]]);
- }else{
-  const x=fx[0];ctx.beginPath();ctx.arc(x,topY,R,0,Math.PI*2);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();rope([[x-R,topY],[x-R,topY+220]]);
+ const total=wheels(),pairs=total/2,R=29,topY=150,MA=total,lowerY=390-clamp(S.q*38/MA,-75,75),pitch=Math.min(112,650/Math.max(1,pairs));
+ const xs=Array.from({length:pairs},(_,i)=>550-(pairs-1)*pitch/2+i*pitch),fx=xs,mx=xs;
+ // Draw rigid upper and moving lower blocks before the rope so the rope sits visibly in the sheave grooves.
+ line([[fx[0]-R-18,topY-R-22],[fx[pairs-1]+R+18,topY-R-22]],'#718fa1',9);
+ line([[mx[0]-R-18,lowerY+R+22],[mx[pairs-1]+R+18,lowerY+R+22]],'#718fa1',9);
+ for(let i=0;i<pairs;i++){wheel(fx[i],topY,R,-S.rot);wheel(mx[i],lowerY,R,S.rot)}
+ const rope=pts=>line(pts,'#f7d75c',2.2);
+ // Continuous reeving: dead end on the upper block, alternately under a moving sheave
+ // and over a fixed sheave. Every straight run meets its sheave at a cardinal tangent.
+ rope([[fx[0]-R,topY],[mx[0]-R,lowerY]]);
+ for(let i=0;i<pairs;i++){
+  const x=mx[i];
+  ctx.beginPath();ctx.arc(x,lowerY,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.2;ctx.stroke();
+  rope([[x+R,lowerY],[fx[i]+R,topY]]);
+  ctx.beginPath();ctx.arc(fx[i],topY,R,0,Math.PI,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.2;ctx.stroke();
+  if(i+1<pairs)rope([[fx[i]-R,topY],[mx[i+1]-R,lowerY]]);
  }
- const rot=S.q*68/R;
- for(let i=0;i<fixed;i++)wheel(fx[i],topY,R,rot);
- for(let i=0;i<moving;i++)wheel(mx[i],lowerY,R,-rot);
+ const effortX=fx[pairs-1]-R;
+ rope([[effortX,topY],[effortX,topY+218]]);
  block(550,lowerY+R+72,94,62,'LOAD','#efa34b');
- const effortX=(fixed>moving?fx[fixed-1]-R:fx[fixed-1]-R);
- block(effortX,topY+260,58,52,'m₁',S.color);
- tag(total+' sheaves · '+fixed+' fixed · '+moving+' moving',550,565);
+ block(effortX,topY+258,58,52,'m₁',S.color);
+ tag(total+' sheaves · '+pairs+' fixed + '+pairs+' moving',550,565);
  tag('Ideal mechanical advantage: '+MA+' : 1',550,602);
 }
 function draw(){
@@ -199,18 +192,19 @@ function frame(now){
  update();draw();soundTick();if(S.run)S.raf=requestAnimationFrame(frame);else stopSound();
 }
 function startSound(){
- try{if(!S.dialAudio){S.dialAudio=new Audio('https://sfxmint.com/dl/ui-click-83.mp3');S.dialAudio.preload='auto';S.dialAudio.volume=.11}S.next=0;S.soundVoices=[]}catch(e){S.dialAudio=null}
+ try{if(!S.dialAudio){S.dialAudio=new Audio('https://sfxmint.com/dl/ui-click-83.mp3');S.dialAudio.preload='auto';S.dialAudio.volume=.065}S.next=0}catch(e){S.dialAudio=null}
 }
-function clickSound(){
- if(!S.dialAudio)return;try{const v=S.dialAudio.cloneNode();v.volume=.11;S.soundVoices.push(v);v.play().catch(()=>{});v.addEventListener('ended',()=>{S.soundVoices=S.soundVoices.filter(x=>x!==v)},{once:true})}catch(e){}
+function clickSound(rate){
+ if(!S.dialAudio||!S.dialAudio.paused)return;
+ try{S.dialAudio.currentTime=0;S.dialAudio.playbackRate=clamp(rate,.85,1.6);S.dialAudio.play().catch(()=>{})}catch(e){}
 }
 function soundTick(){
  if(!S.run)return;const speed=Math.abs(S.v);if(speed<.012)return;
  const pxPerUnit=S.mode==='block'?55:68,wheelRadius=S.mode==='incline'?43:S.mode==='block'?35:29;
- const rate=speed*pxPerUnit/wheelRadius,interval=clamp(.45/Math.max(.25,rate),.13,.65),now=performance.now()/1000;
- if(!S.next||now>=S.next){clickSound();S.next=now+interval}
+ const rate=speed*pxPerUnit/wheelRadius,interval=clamp(.48/Math.max(.25,rate),.28,.75),now=performance.now()/1000;
+ if(!S.next||now>=S.next){clickSound(rate);S.next=now+interval}
 }
-function stopSound(){S.next=0;if(S.soundVoices){for(const v of S.soundVoices){try{v.pause();v.currentTime=0}catch(e){}}S.soundVoices=[]}}
+function stopSound(){S.next=0;if(S.dialAudio){try{S.dialAudio.pause();S.dialAudio.currentTime=0}catch(e){}}}
 $('play').onclick=()=>{if(S.run)return;S.run=true;S.last=0;startSound();update();S.raf=requestAnimationFrame(frame)};
 $('pause').onclick=()=>{S.run=false;cancelAnimationFrame(S.raf);stopSound();update()};
 $('reset').onclick=reset;$('mode').onchange=setMode;
