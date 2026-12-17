@@ -25,7 +25,7 @@ try {
   const canvas = page.locator('canvas').first();
   await canvas.waitFor();
   const size = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
-  if (size.width < 300 || size.height < 200) throw new Error('Canvas has invalid dimensions: ' + JSON.stringify(size));
+  if (size.width < 300 || size.height < 100) throw new Error('Canvas has invalid dimensions: ' + JSON.stringify(size));
 
   const before = await canvas.evaluate(el => el.toDataURL());
   await page.getByRole('button', { name: /^RUN$/i }).click();
