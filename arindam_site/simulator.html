@@ -156,13 +156,13 @@ function drawTackle(){
  line([[300,95],[800,95]],'#7898a9',8);line([[moveX[0]-R-12,lower+R+38],[moveX[moving-1]+R+12,lower+R+38]],'#7898a9',8);
  line([[anchorX,top-45],[moveX[0]-R,lower]],'#ffe45c',2);
  for(let i=0;i<moving;i++){
-  const mx=moveX[i],fx=fixX[i],rot=-S.q*18/(R*MA);
+  const mx=moveX[i],fx=fixX[i],rot=-S.q*18/R;
   ctx.beginPath();ctx.arc(mx,lower,R,Math.PI,0,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();wheel(mx,lower,R,rot);
   line([[mx+R,lower],[fx-R,top]],'#ffe45c',2);
   ctx.beginPath();ctx.arc(fx,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();wheel(fx,top,R,-rot);
   if(i<moving-1)line([[fx+R,top],[moveX[i+1]-R,lower]],'#ffe45c',2);
  }
- if(fixed>moving){const last=fixX[fixed-1];line([[fixX[moving-1]+R,top],[last-R,top]],'#ffe45c',2);ctx.beginPath();ctx.arc(last,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();wheel(last,top,R,S.q*18/(R*MA))}
+ if(fixed>moving){const last=fixX[fixed-1];line([[fixX[moving-1]+R,top],[last-R,top]],'#ffe45c',2);ctx.beginPath();ctx.arc(last,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();wheel(last,top,R,S.q*18/R)}
  const loadY=lower+R+90,effortY=top+290+S.q*18;
  line([[freeX,top],[freeX,effortY-25]],'#ffe45c',2);block(550,loadY,92,64,'LOAD','#efa34b');block(freeX,effortY,58,50,'m₁',S.color);
  tag(n+' sheaves · '+moving+' moving · '+fixed+' fixed',550,565);tag('Supporting rope parts / ideal MA: '+MA,550,603);
