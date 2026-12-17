@@ -205,7 +205,7 @@ export const EquationPanel: React.FC<EquationPanelProps> = ({ params, state, dis
   }, [m1, m2, m3, mPulley, inclineAngle, inclineAngle2, gravity, mu1, mu2, mode, state.a, state.t1, state.t2, state.t3, state.mechanicalAdvantage]);
 
   return (
-    <div className={`floating-eq-panel ${isLight ? 'eq-panel-light' : 'eq-panel-dark'} absolute top-4 right-4 sm:right-6 border rounded-xl p-4 sm:p-5 min-h-[280px] shadow-xl z-20 backdrop-blur-md w-[440px] sm:w-[460px] max-w-[calc(100vw-2rem)] font-mono text-xs transition-colors duration-200 ${
+    <div className={`floating-eq-panel ${isLight ? 'eq-panel-light' : 'eq-panel-dark'} absolute bottom-4 right-[18rem] max-xl:top-4 max-xl:right-4 max-xl:bottom-auto border rounded-xl p-4 sm:p-5 min-h-[280px] shadow-xl z-20 backdrop-blur-md w-[440px] sm:w-[460px] max-w-[calc(100vw-2rem)] font-mono text-xs transition-colors duration-200 ${
       isLight ? 'bg-white/95 border-[#CBD5E1] text-[#0F172A]' : 'bg-[#1A1E27]/90 border-[#2A303A] text-[#F1F5F9]'
     }`}>
       {/* HEADER */}
