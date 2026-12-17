@@ -58,7 +58,7 @@ const val=id=>+$(id).value, g=()=>val('gravity'), mu=()=>$('friction').checked?v
 const fmt=n=>Math.abs(n)<.005?'0.00':n.toFixed(2), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function setMode(){S.mode=$('mode').value;S.q=0;S.v=0;S.rot=0;S.t=0;S.run=false;cancelAnimationFrame(S.raf);stopSound();
  $('wheelControl').classList.toggle('hidden',S.mode!=='tackle');
- $('angle1Control').classList.toggle('hidden',S.mode==='tackle');$('angle2Control').classList.toggle('hidden',S.mode==='tackle');
+ $('angle1Control').classList.toggle('hidden',S.mode==='tackle');$('angle2Control').classList.toggle('hidden',S.mode!=='incline');
  $('m3Control').classList.toggle('hidden',S.mode!=='block');
  $('angle1Label').textContent=S.mode==='block'?'Platform tilt angle':'Left incline angle';
  $('angle2Label').textContent='Right incline angle';
@@ -125,9 +125,9 @@ function drawIncline(){
  const t1=tangent(anchor1,1),t2=tangent(anchor2,0);
  // Draw wheel behind rope; rope is one unbroken path from block to block.
  wheel(cx,cy,R,-S.rot);
- line([anchor1,[t1[0],t1[1]]],'#f7d75c',2.4);
- ctx.beginPath();ctx.arc(cx,cy,R,t1[2],t2[2],false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.4;ctx.stroke();
- line([[t2[0],t2[1]],anchor2],'#f7d75c',2.4);
+ line([anchor1,[t1[0],t1[1]]],'#f7d75c',2.1);
+ ctx.beginPath();ctx.arc(cx,cy,R,t1[2],t2[2],false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.1;ctx.stroke();
+ line([[t2[0],t2[1]],anchor2],'#f7d75c',2.1);
  block(c1[0],c1[1],w,h,'m₁',S.color,-A);block(c2[0],c2[1],w,h,'m₂','#a99af0',B);
  tag('One continuous rope · one fixed grooved sheave',550,45);
 }
