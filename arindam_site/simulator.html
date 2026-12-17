@@ -105,71 +105,66 @@ function update(){
 function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
 function line(points,color='#ffe45c',width=4){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
 function wheel(x,y,r,rot=0){
- ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.fillStyle='#263e4d';ctx.strokeStyle='#a9c2cf';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+ ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillStyle='#263e4d';ctx.strokeStyle='#a9c2cf';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
- ctx.strokeStyle='#526d7d';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,r-7,0,Math.PI*2);ctx.stroke();
- ctx.strokeStyle='#d1e0e8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r-4,0,Math.PI*2);ctx.stroke();
- for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.strokeStyle='#7894a3';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(Math.cos(a)*9,Math.sin(a)*9);ctx.lineTo(Math.cos(a)*(r-12),Math.sin(a)*(r-12));ctx.stroke()}
- ctx.fillStyle='#162b38';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#dce8ed';ctx.lineWidth=3;ctx.stroke();
- ctx.fillStyle='#9db2bf';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.strokeStyle='#172b38';ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,r-5,0,Math.PI*2);ctx.stroke();
+ ctx.strokeStyle='#9db7c5';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r-9,0,Math.PI*2);ctx.stroke();
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.strokeStyle='#b8cbd5';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(Math.cos(a)*8,Math.sin(a)*8);ctx.lineTo(Math.cos(a)*(r-12),Math.sin(a)*(r-12));ctx.stroke()}
+ ctx.fillStyle='#142936';ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d6e3e9';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#a9c0cc';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 function block(x,y,w,h,text,col=S.color,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=col;ctx.shadowBlur=13;rounded(-w/2,-h/2,w,h,7,col,'#fff0c9');ctx.shadowBlur=0;ctx.fillStyle='#132333';ctx.font='bold 19px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,0,0);ctx.restore()}
 function tag(text,x,y){ctx.font='bold 15px Segoe UI';ctx.textAlign='center';ctx.fillStyle='#d8eaf5';ctx.fillText(text,x,y)}
 function drawIncline(){
- const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=178,R=42,travel=clamp(S.q*34,-120,120);
- const tL=[cx-R*.72,cy+R*.69],tR=[cx+R*.72,cy+R*.69],len=470;
- const le=[tL[0]-len*Math.cos(A),tL[1]+len*Math.sin(A)],re=[tR[0]+len*Math.cos(B),tR[1]+len*Math.sin(B)];
- ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(tL[0],tL[1]);ctx.lineTo(le[0],le[1]);ctx.lineTo(le[0],625);ctx.lineTo(tL[0],625);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(tR[0],tR[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],625);ctx.lineTo(tR[0],625);ctx.closePath();ctx.fill();
+ const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=178,R=42,travel=clamp(S.q*34,-120,120),len=470;
+ const tL=[cx-R*.72,cy+R*.69],tR=[cx+R*.72,cy+R*.69],le=[tL[0]-len*Math.cos(A),tL[1]+len*Math.sin(A)],re=[tR[0]+len*Math.cos(B),tR[1]+len*Math.sin(B)];
+ ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(tL[0],tL[1]);ctx.lineTo(le[0],le[1]);ctx.lineTo(le[0],625);ctx.lineTo(tL[0],625);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(tR[0],tR[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],625);ctx.lineTo(tR[0],625);ctx.closePath();ctx.fill();
  line([tL,le],'#a5dced',9);line([tR,re],'#a5dced',9);
  const d1=clamp(220+travel,100,355),d2=clamp(220-travel,100,355),w=58,h=50;
  const u1=[-Math.cos(A),Math.sin(A)],n1=[-Math.sin(A),-Math.cos(A)],u2=[Math.cos(B),Math.sin(B)],n2=[Math.sin(B),-Math.cos(B)];
- const p1=[tL[0]+u1[0]*d1+n1[0]*h/2,tL[1]+u1[1]*d1+n1[1]*h/2],p2=[tR[0]+u2[0]*d2+n2[0]*h/2,tR[1]+u2[1]*d2+n2[1]*h/2];
- const a1=[p1[0]+Math.cos(A)*w/2-Math.sin(A)*h/2,p1[1]-Math.sin(A)*w/2-Math.cos(A)*h/2],a2=[p2[0]-Math.cos(B)*w/2+Math.sin(B)*h/2,p2[1]-Math.sin(B)*w/2-Math.cos(B)*h/2];
- line([a1,tL],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*.75,Math.PI*.25,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([tR,a2],'#ffe45c',2.3);
- wheel(cx,cy,R,-S.q/R);block(p1[0],p1[1],w,h,'m₁',S.color,-A);block(p2[0],p2[1],w,h,'m₂','#9c8be9',B);
- tag('θ₁ '+val('angle1')+'°',le[0]+80,590);tag('θ₂ '+val('angle2')+'°',re[0]-80,590);tag('One taut rope · grooved sheave',550,70);
+ const c1=[tL[0]+u1[0]*d1+n1[0]*h/2,tL[1]+u1[1]*d1+n1[1]*h/2],c2=[tR[0]+u2[0]*d2+n2[0]*h/2,tR[1]+u2[1]*d2+n2[1]*h/2];
+ const a1=[c1[0]+u1[0]*w*.43,c1[1]+u1[1]*w*.43],a2=[c2[0]+u2[0]*w*.43,c2[1]+u2[1]*w*.43];
+ line([a1,tL],'#ffe45c',2);ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*.75,Math.PI*.25,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();line([tR,a2],'#ffe45c',2);
+ wheel(cx,cy,R,-S.q*34/R);block(c1[0],c1[1],w,h,'m₁',S.color,-A);block(c2[0],c2[1],w,h,'m₂','#9c8be9',B);
+ tag('θ₁ '+val('angle1')+'°',le[0]+80,590);tag('θ₂ '+val('angle2')+'°',re[0]-80,590);tag('Taut rope · grooved sheave',550,70);
 }
 function drawPlatform(){
- const alpha=val('angle1')*Math.PI/180,leftX=270,rightX=830,baseY=360,ux=Math.cos(alpha),uy=-Math.sin(alpha),downX=Math.sin(alpha),downY=Math.cos(alpha),shift=clamp(S.q*28,-95,95),surfaceY=x=>baseY-(x-550)*Math.tan(alpha),yL=surfaceY(leftX),yR=surfaceY(rightX),R=34;
+ const alpha=val('angle1')*Math.PI/180,leftX=270,rightX=830,baseY=360,ux=Math.cos(alpha),uy=-Math.sin(alpha),shift=clamp(S.q*28,-95,95),surfaceY=x=>baseY-(x-550)*Math.tan(alpha),yL=surfaceY(leftX),yR=surfaceY(rightX),R=34;
  line([[leftX,yL],[rightX,yR]],'#9bd9ed',11);line([[leftX,yL],[leftX,yL+110],[rightX,yR+110],[rightX,yR]],'#45677c',5);
- const cL=[leftX,yL-R-3],cR=[rightX,yR-R-3];wheel(cL[0],cL[1],R,-S.q/R);wheel(cR[0],cR[1],R,S.q/R);
- const bx=550+shift*ux,by=baseY+shift*uy,blockW=76,blockH=58,center=[bx+downX*blockH/2,by+downY*blockH/2];
- const leftAttach=[center[0]-ux*blockW/2,center[1]-uy*blockW/2],rightAttach=[center[0]+ux*blockW/2,center[1]+uy*blockW/2];
- const tangent=(P,C,r,target)=>{const dx=P[0]-C[0],dy=P[1]-C[1],d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(r/d,-1,1)),a1=phi+off,a2=phi-off,a=Math.abs(a1-target)<Math.abs(a2-target)?a1:a2;return [C[0]+r*Math.cos(a),C[1]+r*Math.sin(a),a]};
- const tl=tangent(leftAttach,cL,R,.65),tr=tangent(rightAttach,cR,R,2.49);
- line([leftAttach,[tl[0],tl[1]]],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cL[0],cL[1],R,tl[2],Math.PI/2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([[cL[0],cL[1]+R],[cL[0],yL+175-shift]],'#ffe45c',2.3);
- line([rightAttach,[tr[0],tr[1]]],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cR[0],cR[1],R,tr[2],Math.PI/2,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([[cR[0],cR[1]+R],[cR[0],yR+175+shift]],'#ffe45c',2.3);
- block(center[0],center[1],blockW,blockH,'m₂','#a99af0',-alpha);
- block(leftX,yL+175-shift+26,55,50,'m₁',S.color);block(rightX,yR+175+shift+26,55,50,'m₃','#62c6e8');
- tag('Fixed tilting track · '+val('angle1')+'°',550,105);tag('Two separate ropes · opposite hanging motion',550,625);
+ const cL=[leftX,yL-R],cR=[rightX,yR-R];wheel(cL[0],cL[1],R,-S.q*28/R);wheel(cR[0],cR[1],R,S.q*28/R);
+ const bx=550+shift*ux,by=baseY-shift*Math.sin(alpha),bw=76,bh=58,center=[bx,by-bh/2];
+ const leftAttach=[bx-bw/2,by-bh/2],rightAttach=[bx+bw/2,by-bh/2];
+ // Straight rope spans run along the ramp to each sheave; the free ends hang vertically.
+ const tangentYLeft=yL-R,tangentYRight=yR-R;
+ line([leftAttach,[leftX+R,tangentYLeft]],'#ffe45c',2);ctx.beginPath();ctx.arc(cL[0],cL[1],R,Math.PI,Math.PI/2,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();line([[leftX,yL],[leftX,yL+185-shift]],'#ffe45c',2);
+ line([rightAttach,[rightX-R,tangentYRight]],'#ffe45c',2);ctx.beginPath();ctx.arc(cR[0],cR[1],R,0,Math.PI/2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();line([[rightX,yR],[rightX,yR+185+shift]],'#ffe45c',2);
+ block(center[0],center[1],bw,bh,'m₂','#a99af0',-alpha);
+ block(leftX,yL+185-shift+26,55,50,'m₁',S.color);block(rightX,yR+185+shift+26,55,50,'m₃','#62c6e8');
+ tag('Fixed tilting track · '+val('angle1')+'°',550,105);tag('Separate ropes · two hanging masses',550,625);
 }
 function drawTackle(){
- const n=wheels(),R=31,top=145;
+ const n=wheels(),R=31,top=145,travel=clamp(S.q*18,-65,65);
  if(n===1){
-  const cx=550,cy=150,left= cx-150,right=cx+150,travel=clamp(S.q*25,-90,90);
-  line([[left,cy],[left,cy+270-travel]],'#ffe45c',2.3);line([[right,cy],[right,cy+270+travel]],'#ffe45c',2.3);
-  wheel(cx,cy,R,-S.q/R);block(left,cy+300-travel,60,52,'LOAD','#efa34b');block(right,cy+300+travel,60,52,'m₁',S.color);
+  const cx=550,cy=150,left=cx-150,right=cx+150;
+  line([[left,cy],[left,cy+270-S.q*18]],'#ffe45c',2);line([[right,cy],[right,cy+270+S.q*18]],'#ffe45c',2);
+  wheel(cx,cy,R,-S.q*18/R);block(left,cy+300-S.q*18,60,52,'LOAD','#efa34b');block(right,cy+300+S.q*18,60,52,'m₁',S.color);
   tag('One fixed pulley · ideal MA 1',550,565);tag('Equal rope travel on both sides',550,603);return;
  }
- const moving=Math.floor(n/2),fixed=Math.ceil(n/2),MA=2*moving,lower=365-clamp(S.q*18,-65,65)/MA,pitch=105;
+ const moving=Math.floor(n/2),fixed=Math.ceil(n/2),MA=2*moving,lower=365-travel/MA,pitch=105;
  const moveX=Array.from({length:moving},(_,i)=>550-((moving-1)*pitch)/2+i*pitch),fixX=Array.from({length:fixed},(_,i)=>550-((fixed-1)*pitch)/2+i*pitch);
  const anchorX=moveX[0]-R,freeX=fixX[fixed-1]+R;
  line([[300,95],[800,95]],'#7898a9',8);line([[moveX[0]-R-12,lower+R+38],[moveX[moving-1]+R+12,lower+R+38]],'#7898a9',8);
- line([[anchorX,top-45],[moveX[0]-R,lower]],'#ffe45c',2.3);
+ line([[anchorX,top-45],[moveX[0]-R,lower]],'#ffe45c',2);
  for(let i=0;i<moving;i++){
-  const mx=moveX[i],fx=fixX[i];ctx.beginPath();ctx.arc(mx,lower,R,Math.PI,0,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(mx,lower,R,-S.q/(R*MA));
-  line([[mx+R,lower],[fx-R,top]],'#ffe45c',2.3);
-  ctx.beginPath();ctx.arc(fx,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(fx,top,R,S.q/(R*MA));
-  if(i<moving-1)line([[fx+R,top],[moveX[i+1]-R,lower]],'#ffe45c',2.3);
+  const mx=moveX[i],fx=fixX[i],rot=-S.q*18/(R*MA);
+  ctx.beginPath();ctx.arc(mx,lower,R,Math.PI,0,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();wheel(mx,lower,R,rot);
+  line([[mx+R,lower],[fx-R,top]],'#ffe45c',2);
+  ctx.beginPath();ctx.arc(fx,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();wheel(fx,top,R,-rot);
+  if(i<moving-1)line([[fx+R,top],[moveX[i+1]-R,lower]],'#ffe45c',2);
  }
- if(fixed>moving){
-  const last=fixX[fixed-1];line([[fixX[moving-1]+R,top],[last-R,top]],'#ffe45c',2.3);
-  ctx.beginPath();ctx.arc(last,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(last,top,R,S.q/(R*MA));
- }
- const loadY=lower+R+90,effortY=top+290+clamp(S.q*1.5,-45,45);
- line([[freeX,top],[freeX,effortY-25]],'#ffe45c',2.3);line([[550,lower+R+38],[550,loadY-32]],'#7898a9',5);
- block(550,loadY,92,64,'LOAD','#efa34b');block(freeX,effortY,58,50,'m₁',S.color);
+ if(fixed>moving){const last=fixX[fixed-1];line([[fixX[moving-1]+R,top],[last-R,top]],'#ffe45c',2);ctx.beginPath();ctx.arc(last,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();wheel(last,top,R,S.q*18/(R*MA))}
+ const loadY=lower+R+90,effortY=top+290+S.q*18;
+ line([[freeX,top],[freeX,effortY-25]],'#ffe45c',2);block(550,loadY,92,64,'LOAD','#efa34b');block(freeX,effortY,58,50,'m₁',S.color);
  tag(n+' sheaves · '+moving+' moving · '+fixed+' fixed',550,565);tag('Supporting rope parts / ideal MA: '+MA,550,603);
 }
 function draw(){
@@ -189,18 +184,19 @@ function startSound(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  try{if(!S.audio)S.audio=new AC();if(S.audio.state==='suspended')S.audio.resume();S.next=0;
  if(S.osc){try{S.osc.stop()}catch(e){}}
- S.osc=S.audio.createOscillator();S.oscGain=S.audio.createGain();S.osc.type='sawtooth';S.osc.frequency.value=38;S.oscGain.gain.value=.0001;S.osc.connect(S.oscGain);S.oscGain.connect(S.audio.destination);S.osc.start();
+ S.osc=S.audio.createOscillator();S.oscGain=S.audio.createGain();S.osc.type='sine';S.osc.frequency.value=52;S.oscGain.gain.value=.0001;S.osc.connect(S.oscGain);S.oscGain.connect(S.audio.destination);S.osc.start();
  }catch(e){S.audio=null}
 }
 function clickSound(when,velocity){
- if(!S.audio)return;const amp=Math.min(.045,.012+velocity*.0012);
- const make=(freq,dur,gain,type)=>{const o=S.audio.createOscillator(),g=S.audio.createGain(),f=S.audio.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(freq,when);o.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.34),when+dur);f.type='bandpass';f.frequency.value=1200;f.Q.value=.8;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(gain,when+.002);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(f);f.connect(g);g.connect(S.audio.destination);o.start(when);o.stop(when+dur)};
- make(1850,.026,amp,'square');make(730,.045,amp*.32,'triangle');
+ if(!S.audio)return;const amp=Math.min(.012,.0035+velocity*.00025);
+ const make=(freq,dur,gain)=>{const o=S.audio.createOscillator(),g=S.audio.createGain(),f=S.audio.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(freq,when);o.frequency.exponentialRampToValueAtTime(freq*.72,when+dur);f.type='lowpass';f.frequency.value=1500;g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(gain,when+.004);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(f);f.connect(g);g.connect(S.audio.destination);o.start(when);o.stop(when+dur)};
+ make(920,.035,amp);make(430,.065,amp*.42);
 }
 function soundTick(){
  if(!S.audio||!S.run)return;const speed=Math.abs(S.v);if(S.audio.state==='suspended')S.audio.resume();
- if(S.osc&&S.oscGain){S.osc.frequency.setTargetAtTime(34+speed*5,S.audio.currentTime,.04);S.oscGain.gain.setTargetAtTime(speed>.015?.008+Math.min(.012,speed*.0008):.0001,S.audio.currentTime,.035)}
- if(speed<.015)return;const now=S.audio.currentTime,MA=S.mode==='tackle'?Math.max(1,2*Math.floor(wheels()/2)):1,rotRate=speed/(S.mode==='tackle'?34/MA:34),interval=Math.max(.075,Math.min(.34,(Math.PI*2/Math.max(.1,rotRate))/10));
+ if(S.osc&&S.oscGain){S.osc.frequency.setTargetAtTime(48+speed*2,S.audio.currentTime,.08);S.oscGain.gain.setTargetAtTime(speed>.015?.0015+Math.min(.002,speed*.0001):.0001,S.audio.currentTime,.08)}
+ if(speed<.015)return;
+ const now=S.audio.currentTime,interval=Math.max(.15,Math.min(.48,.30/(.25+speed*.5)));
  if(!S.next||S.next<now-.12)S.next=now;if(now>=S.next){clickSound(now,speed);S.next=now+interval}
 }
 function stopSound(){
