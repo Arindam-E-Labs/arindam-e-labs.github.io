@@ -25,7 +25,8 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
   const [hoveredMass, setHoveredMass] = useState<'m1' | 'm2' | null>(null);
 
   const { m1, m2, friction, inclineAngle, inclineAngle2, gravity } = params;
-  const { y1, y2, mode } = state;
+  const { y1, y2 } = state;
+  const mode = state.mode === 'double_incline' ? 'table_2pulley' : state.mode;
   const isLight = display.theme === 'light';
 
   // Helper function for rendering sleek dark contrast pill badges
