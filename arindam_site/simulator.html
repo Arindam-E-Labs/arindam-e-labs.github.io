@@ -143,29 +143,36 @@ function drawPlatform(){
  tag('Rigid tilting track · '+val('angle1')+'° · two independent ropes',550,65);
 }
 function drawTackle(){
- const total=wheels(),fixed=Math.ceil(total/2),moving=Math.floor(total/2),R=29,topY=155,lowerY=390-clamp(S.q*38,-75,75),pitch=Math.min(100,650/Math.max(1,fixed));
- const xs=Array.from({length:Math.max(fixed,moving)},(_,i)=>550-(Math.max(fixed,moving)-1)*pitch/2+i*pitch);
- const fx=xs.slice(0,fixed),mx=xs.slice(0,moving),loadX=550;
- // Rigid upper and lower blocks.
- line([[fx[0]-48,topY-R-20],[fx[fixed-1]+48,topY-R-20]],'#718fa1',9);
- if(moving)line([[mx[0]-48,lowerY+R+24],[mx[moving-1]+48,lowerY+R+24]],'#718fa1',9);
- // Rope is reeved alternately: dead end at upper block, around each moving sheave,
- // over each fixed sheave, then down to the effort end.
- let path=[[fx[0]-R,topY-R-20]];
- for(let i=0;i<moving;i++){
-  const x=mx[i];path.push([x-R,lowerY]); 
-  if(i<fixed)path.push([fx[i]+R,topY]);
-  if(i+1<moving)path.push([mx[i+1]-R,lowerY]);
+ const total=wheels(),fixed=Math.ceil(total/2),moving=Math.floor(total/2),R=29,topY=150,MA=Math.max(1,2*moving),lowerY=390-clamp(S.q*38/MA,-75,75),pitch=Math.min(100,620/Math.max(1,fixed));
+ const count=Math.max(fixed,moving),xs=Array.from({length:count},(_,i)=>550-(count-1)*pitch/2+i*pitch),fx=xs.slice(0,fixed),mx=xs.slice(0,moving);
+ line([[fx[0]-R-18,topY-R-22],[fx[fixed-1]+R+18,topY-R-22]],'#718fa1',9);
+ if(moving)line([[mx[0]-R-18,lowerY+R+22],[mx[moving-1]+R+18,lowerY+R+22]],'#718fa1',9);
+ const rope=(pts)=>line(pts,'#f7d75c',2.3);
+ // Reeving path: dead-end on the upper block, around each lower sheave,
+ // up over each upper sheave, then down as the effort end.
+ if(moving){
+  rope([[fx[0]-R-18,topY-R-22],[mx[0]-R,lowerY]]);
+  for(let i=0;i<moving;i++){
+   const x=mx[i];
+   ctx.beginPath();ctx.arc(x,lowerY,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
+   rope([[x+R,lowerY],[fx[i]+R,topY]]);
+   ctx.beginPath();ctx.arc(fx[i],topY,R,0,Math.PI,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
+   if(i+1<moving)rope([[fx[i]-R,topY],[mx[i+1]-R,lowerY]]);
+  }
+  let endX=fx[moving-1]-R;
+  if(fixed>moving){const x=fx[fixed-1];rope([[endX,topY],[x+R,topY]]);ctx.beginPath();ctx.arc(x,topY,R,0,Math.PI,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();endX=x-R}
+  rope([[endX,topY],[endX,topY+220]]);
+ }else{
+  const x=fx[0];ctx.beginPath();ctx.arc(x,topY,R,0,Math.PI*2);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();rope([[x-R,topY],[x-R,topY+220]]);
  }
- const effortX=fx[fixed-1]+R+30;path.push([effortX,topY+220]);
- line(path,'#f7d75c',2.4);
- // All wheels spin with the same rope speed; lower block moves at rope speed / supporting parts.
- for(let i=0;i<fixed;i++)wheel(fx[i],topY,R,S.rot);
- for(let i=0;i<moving;i++)wheel(mx[i],lowerY,R,-S.rot);
- block(loadX,lowerY+R+75,94,62,'LOAD','#efa34b');
+ const rot=S.q*68/R;
+ for(let i=0;i<fixed;i++)wheel(fx[i],topY,R,rot);
+ for(let i=0;i<moving;i++)wheel(mx[i],lowerY,R,-rot);
+ block(550,lowerY+R+72,94,62,'LOAD','#efa34b');
+ const effortX=(fixed>moving?fx[fixed-1]-R:fx[fixed-1]-R);
  block(effortX,topY+260,58,52,'m₁',S.color);
  tag(total+' sheaves · '+fixed+' fixed · '+moving+' moving',550,565);
- tag('Ideal supporting strands: '+Math.max(1,2*moving),550,602);
+ tag('Ideal mechanical advantage: '+MA+' : 1',550,602);
 }
 function draw(){
  const c=ctx;c.clearRect(0,0,1100,680);
@@ -177,7 +184,7 @@ function draw(){
 function reset(){cancelAnimationFrame(S.raf);stopSound();S.q=0;S.v=0;S.rot=0;S.t=0;S.run=false;update();draw()}
 function frame(now){
  if(!S.run)return;let dt=Math.min((now-S.last)/1000||0,.035);S.last=now;let p=physics(),remaining=dt*val('speed');
- while(remaining>0){let step=Math.min(remaining,1/180);S.v+=p.a*step;S.q+=S.v*step;S.rot+=S.v*step*68/43;S.t+=step;remaining-=step;
+ while(remaining>0){let step=Math.min(remaining,1/180);S.v+=p.a*step;S.q+=S.v*step;S.rot+=S.v*step*68/29;S.t+=step;remaining-=step;
  if(Math.abs(S.q)>2.2){S.q=Math.sign(S.q)*2.2;S.v=0;S.run=false;break}
  if(Math.abs(S.v)<.0005&&Math.abs(p.a)<.0005){S.v=0;S.run=false;break}}
  update();draw();soundTick();if(S.run)S.raf=requestAnimationFrame(frame);else stopSound();
