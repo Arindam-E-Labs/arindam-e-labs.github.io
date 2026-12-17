@@ -537,10 +537,6 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
 
       const isAtwood = inclineAngle === 90 && inclineAngle2 === 90;
 
-      // Draw the pulley first so the ramp face can overlap its lower half.
-      // This seats the wheel into the apex instead of making it appear perched above it.
-      drawPulleyWheel(ctx, apexX, pulleyCenterY, R, (y1 * pxlPerMeter) / R);
-
       if (isAtwood) {
         // Case A: Ideal Atwood Setup (θ1 = 90° AND θ2 = 90°)
         // DO NOT draw any blue triangular wedge underneath the pulley.
@@ -608,6 +604,28 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
           ctx.lineWidth = 3.5;
           ctx.stroke();
         }
+      }
+
+      // Seat the wheel halfway into the ramp: draw it above the platform,
+      // then repaint only the platform area below the wheel centre over its lower half.
+      if (!isAtwood) {
+        drawPulleyWheel(ctx, apexX, pulleyCenterY, R, (y1 * pxlPerMeter) / R);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, pulleyCenterY, canvasWidth, canvasHeight - pulleyCenterY);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.moveTo(leftBotX, groundY);
+        ctx.lineTo(leftTopX, leftTopY);
+        ctx.lineTo(rightTopX, rightTopY);
+        ctx.lineTo(rightBotX, groundY);
+        ctx.closePath();
+        const lowerRampGrad = ctx.createLinearGradient(leftTopX, leftTopY, rightBotX, groundY);
+        lowerRampGrad.addColorStop(0, isLight ? '#E0F2FE' : '#1E293B');
+        lowerRampGrad.addColorStop(1, isLight ? '#BAE6FD' : '#0F172A');
+        ctx.fillStyle = lowerRampGrad;
+        ctx.fill();
+        ctx.restore();
       }
 
       // Angle Arc Curves & Badges
@@ -693,12 +711,22 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
 
       const leftArcAngle = -Math.PI / 2 - rad1;
       const rightArcAngle = -Math.PI / 2 + rad2;
+      // Keep the straight rope runs a few pixels above (and parallel to) the ramp.
+      const ropeOffset = 3;
+      const ropeLeftTangentX = leftTangentX + ropeOffset * norm1.x;
+      const ropeLeftTangentY = leftTangentY + ropeOffset * norm1.y;
+      const ropeRightTangentX = rightTangentX + ropeOffset * norm2.x;
+      const ropeRightTangentY = rightTangentY + ropeOffset * norm2.y;
+      const ropeLeftEndX = wire1EndX + ropeOffset * norm1.x;
+      const ropeLeftEndY = wire1EndY + ropeOffset * norm1.y;
+      const ropeRightEndX = wire2EndX + ropeOffset * norm2.x;
+      const ropeRightEndY = wire2EndY + ropeOffset * norm2.y;
 
       ctx.beginPath();
-      ctx.moveTo(wire1EndX, wire1EndY);
-      ctx.lineTo(leftTangentX, leftTangentY);
-      ctx.arc(apexX, pulleyCenterY, R, leftArcAngle, rightArcAngle, false);
-      ctx.lineTo(wire2EndX, wire2EndY);
+      ctx.moveTo(ropeLeftEndX, ropeLeftEndY);
+      ctx.lineTo(ropeLeftTangentX, ropeLeftTangentY);
+      ctx.arc(apexX, pulleyCenterY, R + ropeOffset, leftArcAngle, rightArcAngle, false);
+      ctx.lineTo(ropeRightEndX, ropeRightEndY);
       ctx.strokeStyle = ropeColor;
       ctx.lineWidth = 2.5;
       ctx.stroke();
