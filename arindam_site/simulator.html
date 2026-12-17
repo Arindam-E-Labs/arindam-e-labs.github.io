@@ -124,7 +124,7 @@ function drawIncline(){
  const tangent=(P,side)=>{let dx=P[0]-cx,dy=P[1]-cy,d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(R/d,-1,1)),a=phi+(side?off:-off);return [cx+R*Math.cos(a),cy+R*Math.sin(a),a]};
  const t1=tangent(anchor1,1),t2=tangent(anchor2,0);
  // Draw wheel behind rope; rope is one unbroken path from block to block.
- wheel(cx,cy,R,S.rot);
+ wheel(cx,cy,R,-S.rot);
  line([anchor1,[t1[0],t1[1]]],'#f7d75c',2.4);
  ctx.beginPath();ctx.arc(cx,cy,R,t1[2],t2[2],false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.4;ctx.stroke();
  line([[t2[0],t2[1]],anchor2],'#f7d75c',2.4);
@@ -137,14 +137,14 @@ function drawPlatform(){
  const surf=x=>baseY-(x-midX)*Math.tan(a),yL=surf(leftX),yR=surf(rightX);
  // Raised, rigid track stays fixed; only the centre block and hanging masses translate.
  ctx.fillStyle='#143d59';ctx.beginPath();ctx.moveTo(leftX,yL);ctx.lineTo(rightX,yR);ctx.lineTo(rightX,yR+150);ctx.lineTo(leftX,yL+150);ctx.closePath();ctx.fill();line([[leftX,yL],[rightX,yR]],'#9bd9ed',10);
- const cL=[leftX,yL-R],cR=[rightX,yR-R];wheel(cL[0],cL[1],R,S.rot);wheel(cR[0],cR[1],R,-S.rot);
+ const cL=[leftX,yL-R],cR=[rightX,yR-R];wheel(cL[0],cL[1],R,-S.rot);wheel(cR[0],cR[1],R,-S.rot);
  const bx=midX+shift*ux,by=baseY-shift*Math.sin(a),bw=78,bh=56,topY=by-bh;
  const pL=[bx-bw/2,topY+12],pR=[bx+bw/2,topY+12];
  // Each independent rope is straight, tangent to its own fixed sheave, then vertical.
  const tang=(P,C,side)=>{let dx=P[0]-C[0],dy=P[1]-C[1],d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(R/d,-1,1)),ang=phi+(side?off:-off);return [C[0]+R*Math.cos(ang),C[1]+R*Math.sin(ang),ang]};
  const tL=tang(pL,cL,1),tR=tang(pR,cR,0);
  line([pL,[tL[0],tL[1]]],'#f7d75c',2.4);ctx.beginPath();ctx.arc(cL[0],cL[1],R,tL[2],Math.PI/2,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.4;ctx.stroke();line([[leftX,yL],[leftX,yL+150-shift]],'#f7d75c',2.4);
- line([pR,[tR[0],tR[1]]],'#f7d75c',2.4);ctx.beginPath();ctx.arc(cR[0],cR[1],R,tR[2],Math.PI/2,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.4;ctx.stroke();line([[rightX,yR],[rightX,yR+150+shift]],'#f7d75c',2.4);
+ line([pR,[tR[0],tR[1]]],'#f7d75c',2.4);ctx.beginPath();ctx.arc(cR[0],cR[1],R,tR[2],Math.PI/2,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.4;ctx.stroke();line([[rightX,yR],[rightX,yR+150+shift]],'#f7d75c',2.4);
  block(bx,by-bh/2,bw,bh,'m₂','#a99af0',-a);block(leftX,yL+178-shift,58,52,'m₁',S.color);block(rightX,yR+178+shift,58,52,'m₃','#62c6e8');
  tag('Rigid tilting track · '+val('angle1')+'° · two independent ropes',550,65);
 }
@@ -154,7 +154,7 @@ function drawTackle(){
  // Draw rigid upper and moving lower blocks before the rope so the rope sits visibly in the sheave grooves.
  line([[fx[0]-R-18,topY-R-22],[fx[pairs-1]+R+18,topY-R-22]],'#718fa1',9);
  line([[mx[0]-R-18,lowerY+R+22],[mx[pairs-1]+R+18,lowerY+R+22]],'#718fa1',9);
- for(let i=0;i<pairs;i++){wheel(fx[i],topY,R,-S.rot);wheel(mx[i],lowerY,R,S.rot)}
+ for(let i=0;i<pairs;i++){wheel(fx[i],topY,R,-S.rot);wheel(mx[i],lowerY,R,-S.rot)}
  const rope=pts=>line(pts,'#f7d75c',2.2);
  // Continuous reeving: dead end on the upper block, alternately under a moving sheave
  // and over a fixed sheave. Every straight run meets its sheave at a cardinal tangent.
@@ -167,7 +167,7 @@ function drawTackle(){
   if(i+1<pairs)rope([[fx[i]-R,topY],[mx[i+1]-R,lowerY]]);
  }
  const effortX=fx[pairs-1]-R;
- rope([[effortX,topY],[effortX,topY+218]]);
+ rope([[effortX,topY],[effortX,topY+232]]);
  block(550,lowerY+R+72,94,62,'LOAD','#efa34b');
  block(effortX,topY+258,58,52,'m₁',S.color);
  tag(total+' sheaves · '+pairs+' fixed + '+pairs+' moving',550,565);
