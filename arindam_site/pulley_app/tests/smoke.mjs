@@ -37,7 +37,7 @@ try {
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
   fs.mkdirSync('artifacts', { recursive: true });
   await page.screenshot({ path: 'artifacts/pulley-smoke.png', fullPage: true });
-  console.log('PASS: single three-mass simulation rendered; run/pause control works; removed incline mode is absent; no page errors.');
+  console.log('PASS: only the three-mass tilting-track model is exposed; run/pause works; no legacy model is visible.');
 } finally {
   await browser.close();
 }
