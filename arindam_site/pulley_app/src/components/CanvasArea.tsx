@@ -557,20 +557,28 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
         // Draw the actual two ramp top faces through the pulley tangent points.
         // The old polygon used the wheel apex as the ramp endpoint, leaving a large
         // vertical gap between the track and the blocks resting on it.
-        ctx.beginPath();
-        ctx.moveTo(leftBotX, groundY);
-        ctx.lineTo(leftTopX, leftTopY);
-        ctx.lineTo(rightTopX, rightTopY);
-        ctx.lineTo(rightBotX, groundY);
-        ctx.closePath();
-
+        // Separate the two ramp faces; never fill a chord through the pulley.
         const rampGrad = ctx.createLinearGradient(leftTopX, leftTopY, rightBotX, groundY);
         rampGrad.addColorStop(0, isLight ? '#E0F2FE' : '#1E293B');
         rampGrad.addColorStop(1, isLight ? '#BAE6FD' : '#0F172A');
         ctx.fillStyle = rampGrad;
-        ctx.fill();
         ctx.strokeStyle = isLight ? '#0284C7' : '#38BDF8';
         ctx.lineWidth = 2.5;
+
+        ctx.beginPath();
+        ctx.moveTo(leftBotX, groundY);
+        ctx.lineTo(leftTopX, leftTopY);
+        ctx.lineTo(leftTopX, groundY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(rightTopX, rightTopY);
+        ctx.lineTo(rightBotX, groundY);
+        ctx.lineTo(rightTopX, groundY);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
 
         // Ground Base Line
@@ -686,10 +694,11 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
       const lastLeftDist = d1 + (leftMasses.length - 1) * (massH + 8);
       const lastRightDist = d2 + (rightMasses.length - 1) * (massH + 8);
 
-      const wire1EndX = leftTangentX + lastLeftDist * dir1.x;
-      const wire1EndY = leftTangentY + lastLeftDist * dir1.y;
-      const wire2EndX = rightTangentX + lastRightDist * dir2.x;
-      const wire2EndY = rightTangentY + lastRightDist * dir2.y;
+      // Rope eyes sit at the midpoint of each block's exposed width.
+      const wire1EndX = leftTangentX + lastLeftDist * dir1.x - (massW / 2) * dir1.x + (massH / 2) * norm1.x;
+      const wire1EndY = leftTangentY + lastLeftDist * dir1.y - (massW / 2) * dir1.y + (massH / 2) * norm1.y;
+      const wire2EndX = rightTangentX + lastRightDist * dir2.x + (massW / 2) * dir2.x + (massH / 2) * norm2.x;
+      const wire2EndY = rightTangentY + lastRightDist * dir2.y + (massW / 2) * dir2.y + (massH / 2) * norm2.y;
 
       const leftArcAngle = -Math.PI / 2 - rad1;
       const rightArcAngle = -Math.PI / 2 + rad2;
