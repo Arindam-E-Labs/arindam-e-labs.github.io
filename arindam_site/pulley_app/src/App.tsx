@@ -481,7 +481,7 @@ export default function App() {
   const isLight = display.theme === 'light';
 
   return (
-    <div className={`flex flex-col h-screen w-screen overflow-hidden select-none transition-colors duration-300 ${isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B0E14] text-[#A9B2BC]'}`}>
+    <div className={`flex flex-col min-h-screen w-full overflow-hidden select-none transition-colors duration-300 ${isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B0E14] text-[#A9B2BC]'}`}>
       {/* Top Header Navigation */}
       <Header
         state={state}
@@ -498,7 +498,7 @@ export default function App() {
       />
 
       {/* Main Container Layout */}
-      <div className="flex flex-1 pt-[64px] overflow-hidden relative">
+      <div className="flex flex-1 pt-[76px] min-h-[calc(100vh-76px)] overflow-hidden relative">
         {/* Left Control Sidebar */}
         <Sidebar
           params={params}
