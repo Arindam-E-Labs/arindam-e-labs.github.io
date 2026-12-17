@@ -32,13 +32,13 @@ export const Header: React.FC<HeaderProps> = ({
   const isLight = display?.theme === 'light';
 
   return (
-    <header className={`fixed top-0 left-0 right-0 h-[50px] border-b px-4 flex items-center justify-between z-50 select-none transition-colors duration-200 ${
+    <header className={`fixed top-0 left-0 right-0 h-[64px] border-b px-4 flex items-center justify-between z-50 select-none transition-colors duration-200 ${
       isLight ? 'bg-white border-[#E2E8F0] shadow-sm' : 'bg-[#0B0E14] border-[#2A303A]'
     }`}>
       {/* Brand & Title */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
-          <span className={`font-black text-base md:text-lg tracking-tight ${isLight ? 'text-[#0284C7]' : 'text-[#00F2FE]'}`}>
+          <span className={`font-black text-lg md:text-xl tracking-tight ${isLight ? 'text-[#0284C7]' : 'text-[#00F2FE]'}`}>
             ARINDAM E-LABS
           </span>
         </div>
@@ -46,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className={`h-4 w-[1px] hidden sm:block ${isLight ? 'bg-[#E2E8F0]' : 'bg-[#2A303A]'}`} />
 
         <div className={`font-bold text-xs hidden sm:flex items-center gap-2 ${isLight ? 'text-[#475569]' : 'text-[#D5DDE6]'}`}>
-          <span className="uppercase tracking-wider text-[11px]">Pulley Physics Lab</span>
+          <span className="uppercase tracking-wider text-[11px]">THREE-MASS TILTING TRACK LAB</span>
         </div>
       </div>
 
