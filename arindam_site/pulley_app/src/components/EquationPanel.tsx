@@ -17,7 +17,7 @@ export const EquationPanel: React.FC<EquationPanelProps> = ({ params, state, dis
   const { m1, m2, m3, mPulley, inclineAngle, inclineAngle2, gravity } = params;
   const mu1 = params.surfaceFriction1 ?? params.surfaceFriction ?? 0;
   const mu2 = params.surfaceFriction2 ?? params.surfaceFriction ?? 0;
-  const mode = state.mode;
+  const mode = state.mode === 'double_incline' ? 'table_2pulley' : state.mode;
 
   useEffect(() => {
     // Helper to render KaTeX strings safely into container
