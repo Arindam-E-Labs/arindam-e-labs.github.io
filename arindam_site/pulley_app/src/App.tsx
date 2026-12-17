@@ -24,7 +24,7 @@ export default function App() {
     surfaceFriction1: 0.10,
     surfaceFriction2: 0.15,
     inclineAngle: 0,
-    inclineAngle2: 45,
+    inclineAngle2: 0,
     gravity: 9.81,
     ropeLength: 6.0,
   });
