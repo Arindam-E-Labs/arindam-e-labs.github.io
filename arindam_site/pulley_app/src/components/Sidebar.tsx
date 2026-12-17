@@ -1,6 +1,6 @@
 import React from 'react';
 import { Settings, Eye, Sliders, RefreshCw, Play, Pause, Download, Sun, Moon, Layers } from 'lucide-react';
-import { PhysicsParams, SimulationState, DisplayOptions, SimulationMode } from '../types';
+import { PhysicsParams, SimulationState, DisplayOptions } from '../types';
 
 interface SidebarProps {
   params: PhysicsParams;
@@ -27,10 +27,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const isLight = display.theme === 'light';
 
-  const modes: { id: SimulationMode; label: string; ma: string }[] = [
-    {id:'double_incline',label:'Two-mass incline',ma:'1 wheel'},
-    {id:'table_2pulley',label:'Three-mass track',ma:'2 wheels'},
-  ];
 
   const leftMasses = params.leftMasses || [params.m1];
   const rightMasses = params.rightMasses || [params.m2];
@@ -63,55 +59,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const isThreeMass = state.mode === 'table_2pulley' || state.mode === 'double_incline';
-  const hasSurfaceFriction = state.mode === 'table_2pulley' || state.mode === 'double_incline';
+  const isThreeMass = state.mode === 'table_2pulley';
+  const hasSurfaceFriction = state.mode === 'table_2pulley';
 
   return (
     <aside className={`w-[310px] border-r p-4 flex flex-col gap-4 overflow-y-auto shrink-0 select-none text-xs transition-colors duration-200 backdrop-blur-xl ${
       isLight ? 'bg-white/95 border-[#E2E8F0] text-[#0F172A]' : 'bg-[#0F172A]/90 border-[#334155] text-[#F1F5F9]'
     }`}>
-      {/* 1. SYSTEM CONFIGURATION & PULLEY RIG SELECTOR */}
-      <div>
-        <h3 className={`text-[10px] uppercase tracking-widest mb-2.5 font-extrabold border-b pb-1.5 flex items-center justify-between ${
-          isLight ? 'text-[#64748B] border-[#E2E8F0]' : 'text-[#94A3B8] border-[#334155]'
-        }`}>
-          <span className={`flex items-center gap-1.5 font-bold ${isLight ? 'text-[#0284C7]' : 'text-[#38BDF8]'}`}>
-            <Layers className="w-3.5 h-3.5" /> PULLEY RIG MATRIX
-          </span>
-          <span className="text-[9px] text-[#10B981] font-mono font-bold bg-[#10B981]/10 px-1.5 py-0.5 rounded border border-[#10B981]/30">
-            MA: {state.mechanicalAdvantage}:1
-          </span>
-        </h3>
-
-        {/* Multi-pulley mode grid */}
-        <div className={`grid grid-cols-2 p-1 rounded-lg border gap-1 ${
-          isLight ? 'bg-[#F1F5F9] border-[#CBD5E1]' : 'bg-[#020617] border-[#334155]'
-        }`}>
-          {modes.map((m) => {
-            const isActive = state.mode === m.id;
-            return (
-              <button
-                key={m.id}
-                onClick={() => {
-                  onChangeState({ mode: m.id });
-                  if (m.id === 'inclined' && params.inclineAngle === 90) {
-                    onChangeParams({ inclineAngle: 35 });
-                  }
-                }}
-                className={`py-1.5 px-1 rounded-md text-[9px] font-bold tracking-tight transition-all flex flex-col items-center justify-center leading-tight ${
-                  isActive
-                    ? 'bg-[#0284C7] text-white shadow-md border border-[#38BDF8]'
-                    : isLight
-                    ? 'text-[#475569] hover:text-[#0F172A] hover:bg-[#E2E8F0]'
-                    : 'text-[#94A3B8] hover:text-white hover:bg-[#1E293B]'
-                }`}
-              >
-                <span className="truncate w-full text-center">{m.label}</span>
-                <span className="text-[8px] opacity-80 font-mono">({m.ma})</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Active simulation overview */}
+      <div className={`rounded-xl border p-3 ${isLight ? 'bg-sky-50 border-sky-200' : 'bg-sky-500/10 border-sky-400/20'}`}>
+        <div className={`text-[10px] uppercase tracking-[0.18em] font-extrabold ${isLight ? 'text-sky-700' : 'text-sky-300'}`}>Active simulation</div>
+        <div className={`mt-1 text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Three-mass tilting track</div>
+        <div className={`mt-1 text-[11px] leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>One adjustable incline block connected to two hanging masses.</div>
+        <div className={`mt-2 inline-flex rounded-full px-2 py-1 text-[9px] font-mono font-bold ${isLight ? 'bg-white text-sky-700' : 'bg-slate-950/60 text-cyan-300'}`}>MECHANICAL ADVANTAGE {state.mechanicalAdvantage}:1</div>
       </div>
 
       {/* 2. DYNAMIC PARAMETERS */}
