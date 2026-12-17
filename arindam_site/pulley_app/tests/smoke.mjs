@@ -10,7 +10,8 @@ try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
   await page.getByText('ARINDAM E-LABS', { exact: false }).first().waitFor();
   await page.getByText('THREE-MASS TILTING TRACK LAB').waitFor();
-  await page.getByText('Three-mass tilting track', { exact: true }).first().waitFor();
+  await page.getByText('Tilting-track system', { exact: true }).waitFor();
+  await page.getByText('Active simulation', { exact: true }).waitFor();
 
   if (await page.getByRole('button', { name: /Two-mass incline/i }).count() !== 0) {
     throw new Error('Removed first simulation is still visible');
