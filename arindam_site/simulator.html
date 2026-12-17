@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a1724">
+<title>Arindam E-Labs</title>
+<style>
+:root{color-scheme:dark;--bg:#091522;--panel:#102538;--border:#35566d;--cyan:#42d8ff;--muted:#c0d2df;--text:#f5f9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a3b52,#07131f 72%);color:var(--text);font:18px/1.6 "Aptos","Segoe UI",Arial,sans-serif;font-weight:550;text-rendering:optimizeLegibility}
+header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#19bde8,#17639b);box-shadow:0 5px 16px #0aa6d455;color:white;font-size:25px;font-weight:900;letter-spacing:-2px;border:1px solid #72e4ff}h1{font-size:25px;margin:0;font-weight:800;letter-spacing:.35px;color:#ffffff;text-shadow:0 2px 12px #48cfff44}header p{margin:4px 0 0;color:var(--muted);font-size:15px}
+main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px, .9fr);gap:16px}
+.panel{background:linear-gradient(145deg,rgba(19,44,64,.97),rgba(11,28,43,.97));border:1px solid var(--border);border-radius:15px;padding:15px;box-shadow:0 10px 30px #0003}
+.stage{grid-column:1;grid-row:1;padding:8px}.side{grid-column:2;grid-row:1 / span 3;display:flex;flex-direction:column;gap:14px}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:#081723}
+.controls{display:grid;gap:17px}.control{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center}.control label{font-weight:750;font-size:17px;color:#ffffff}.control output{font-size:17px;font-weight:800;color:#8ce7ff;font-variant-numeric:tabular-nums}.control input{grid-column:1/-1;width:100%;accent-color:var(--cyan)}
+.palette{grid-column:1/-1;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:4px 0 2px}
+.palette .swatch{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #d9e9f5;background:var(--swatch);box-shadow:0 2px 7px #0006;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
+.palette .swatch:hover{transform:translateY(-2px) scale(1.08);border-color:#fff;box-shadow:0 0 0 3px #55dfff33,0 4px 10px #0006}
+.palette .swatch[aria-pressed="true"]{outline:2px solid #5bdfff;outline-offset:3px}
+.palette .custom-color{width:30px;height:30px;padding:2px;border-radius:50%;border:1px solid #7695a9;background:#152d40;overflow:hidden;cursor:pointer}
+.palette .custom-color input{width:100%;height:100%;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.palette .custom-color input::-webkit-color-swatch-wrapper{padding:0}.palette .custom-color input::-webkit-color-swatch{border:2px solid #e5f3fb;border-radius:50%}.palette .custom-color input::-moz-color-swatch{border:2px solid #e5f3fb;border-radius:50%}
+.control:has(.palette){gap:7px 12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button,select{font:inherit;color:var(--text);background:#183950;border:1px solid #3b6078;border-radius:9px;padding:9px 13px;cursor:pointer}button:hover{background:#22516c}button.primary{background:#078fc9;border-color:#19b9f0;font-weight:700}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #5bd7ff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:12px;border-radius:10px;background:#0a1c2b;border:1px solid #244357}.metric small{display:block;color:#d4e4ef;font-size:14px;font-weight:650}.metric strong{font-size:26px;font-weight:800;color:#f5fbff;font-variant-numeric:tabular-nums}.note{color:#d0e0eb;font-size:15px;font-weight:550}.formula{background:#0a1c2b;padding:12px;border-radius:9px;text-align:center;margin:8px 0;font-size:19px}.presets{display:flex;flex-wrap:wrap;gap:7px}.status{font-size:14px;padding:6px 10px;border-radius:20px;background:#17374b;color:#9be8ff}
+h2{font-size:19px;margin:0 0 13px}.legend{display:flex;flex-wrap:wrap;gap:9px;padding:10px 5px 4px;font-size:13px;font-weight:700;color:#ffffff}.legend span{padding:4px 8px;border:1px solid #45677d;border-radius:7px;background:#102638}
+@media(max-width:900px){main{grid-template-columns:1fr}.stage,.side{grid-column:1;grid-row:auto}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .wide{grid-column:1/-1}}
+@media(max-width:580px){main{padding:10px}.side{display:flex}.panel{padding:12px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="brandmark" aria-label="Arindam E-Labs logo">A<span style="font-size:13px;align-self:end;margin-left:-7px;margin-bottom:4px">E</span></div><div><h1>Arindam E-Labs</h1><p>Interactive two-block, two-incline simulation · Offline desktop edition</p></div></div><span class="status" id="status">⏸ Paused</span></header>
+<main>
+<section class="panel stage">
+ <canvas id="scene" width="1000" height="610" aria-label="Animated physics diagram of two blocks connected by a rope over a pulley"></canvas>
+ <div class="legend"><span style="color:#ffb84c">■ m₁ block</span><span style="color:#bca2ff">■ m₂ block</span><span style="color:#ffe34f">━ Tension</span><span style="color:#5ce7a2">━ Normal</span><span style="color:#ff8585">━ Weight</span><span style="color:#42dfff">━ Acceleration</span></div>
+ <div class="actions">
+  <button class="primary" id="play">▶ Play</button><button id="pause">Ⅱ Pause</button><button id="reset">↻ Reset</button>
+
+ </div>
+</section>
+<aside class="side">
+ <section class="panel controls">
+  <h2>Parameters</h2>
+  <div class="control"><label for="a1">Left incline angle θ₁ (0°–90°)</label><output id="a1v">30°</output><input id="a1" type="range" min="0" max="90" value="30"></div>
+  <div class="control"><label for="a2">Right incline angle θ₂ (0°–90°)</label><output id="a2v">30°</output><input id="a2" type="range" min="0" max="90" value="30"></div>
+  <div class="control"><label for="m1">Mass m₁</label><output id="m1v">3.0 kg</output><input id="m1" type="range" min="0" max="10" step=".5" value="3"></div>
+  <div class="control"><label for="m2">Mass m₂</label><output id="m2v">2.0 kg</output><input id="m2" type="range" min="0" max="10" step=".5" value="2"></div>
+  <div class="control"><label>Left mass color</label><div class="palette" data-for="color1">
+   <button type="button" class="swatch" style="--swatch:#e99a25" data-color="#e99a25" aria-label="Amber" aria-pressed="true"></button><button type="button" class="swatch" style="--swatch:#36b8e8" data-color="#36b8e8" aria-label="Sky blue" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#38c98b" data-color="#38c98b" aria-label="Emerald" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#ed668d" data-color="#ed668d" aria-label="Rose" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#9a7be8" data-color="#9a7be8" aria-label="Violet" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#e8d45b" data-color="#e8d45b" aria-label="Gold" aria-pressed="false"></button><label class="custom-color" title="Choose custom color"><input id="color1" type="color" value="#e99a25" aria-label="Choose custom left mass color"></label>
+  </div></div>
+  <div class="control"><label>Right mass color</label><div class="palette" data-for="color2">
+   <button type="button" class="swatch" style="--swatch:#9a7be8" data-color="#9a7be8" aria-label="Violet" aria-pressed="true"></button><button type="button" class="swatch" style="--swatch:#36b8e8" data-color="#36b8e8" aria-label="Sky blue" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#38c98b" data-color="#38c98b" aria-label="Emerald" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#ed668d" data-color="#ed668d" aria-label="Rose" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#e99a25" data-color="#e99a25" aria-label="Amber" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#e8d45b" data-color="#e8d45b" aria-label="Gold" aria-pressed="false"></button><label class="custom-color" title="Choose custom color"><input id="color2" type="color" value="#9a7be8" aria-label="Choose custom right mass color"></label>
+  </div></div>
+  <div class="control"><label for="speed">Animation speed</label><output id="speedv">0.8×</output><input id="speed" type="range" min="0.1" max="5" step="0.1" value="0.8"></div>
+  <div class="control"><label for="gravity">Gravity (g)</label><output id="gravityv">9.81 m/s²</output><input id="gravity" type="range" min="0" max="25" step="0.01" value="9.81"></div>
+  <div><h2 style="margin-bottom:8px">Quick presets</h2><div class="presets">
+   <button class="preset" data-v="30,30,3,2">Default</button><button class="preset" data-v="30,30,2,2">Equal masses</button><button class="preset" data-v="45,30,3,3">Different slopes</button><button class="preset" data-v="30,30,2,5">Heavier m₂</button>
+  </div></div>
+ </section>
+ <section class="panel">
+  <h2>Live results</h2><div class="grid">
+   <div class="metric"><small>Acceleration |a|</small><strong id="accel">0.00</strong><small>m/s²</small></div>
+   <div class="metric"><small>Rope tension T</small><strong id="tension">0.00</strong><small>N</small></div>
+   <div class="metric"><small>Speed |v|</small><strong id="velocity">0.00</strong><small>m/s</small></div>
+   <div class="metric"><small>Elapsed time</small><strong id="time">0.00</strong><small>s</small></div>
+  </div>
+  <div class="metric" style="margin-top:10px"><small>Predicted direction</small><strong id="direction" style="font-size:16px">System balanced</strong><p class="note" id="explain">The components of gravity along both slopes are equal.</p></div>
+ </section>
+ <section class="panel wide">
+  <h2>Physics model</h2><p class="note">Ideal massless rope and pulley · Frictionless inclines · Adjustable gravity</p>
+  <div class="formula">F<sub>net</sub> = m₁g sinθ₁ − m₂g sinθ₂</div>
+  <div class="formula">a = F<sub>net</sub> / (m₁ + m₂)</div>
+  <div class="formula">T = m₁(g sinθ₁ − a)</div>
+  <p class="note">Positive acceleration: m₁ moves down its incline and m₂ moves up. Negative acceleration: the reverse. The animation stops at the end of the track; press Reset to return to the starting position.</p>
+ </section>
+</aside>
+</main>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
+ const gravity=()=>+$('gravity').value;
+ let q=0,v=0,t=0,running=false,last=0,raf=0;
+ // Satisfying mechanical-dial sound: short, dry detent clicks with a tiny
+ // wooden/metallic double-tick. No continuous motor, hum, or engine tone.
+ let audioCtx=null,nextDetentAt=0,lastSoundSpeed=0;
+ function startWheelSound(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();nextDetentAt=0;lastSoundSpeed=0;}catch(e){audioCtx=null;}
+ }
+ function dialClick(when,velocity){
+  if(!audioCtx)return;
+  const amp=Math.min(.055,.018+velocity*.0015);
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+  osc.type='triangle';osc.frequency.setValueAtTime(1650+Math.min(550,velocity*18),when);osc.frequency.exponentialRampToValueAtTime(520,when+.028);
+  filter.type='highpass';filter.frequency.value=380;gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(amp,when+.002);gain.gain.exponentialRampToValueAtTime(.0001,when+.034);
+  osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(when);osc.stop(when+.04);
+  // A quieter, slightly lower secondary detent gives the click a tactile double-action.
+  const tick=audioCtx.createOscillator(),tg=audioCtx.createGain();tick.type='sine';tick.frequency.setValueAtTime(760,when+.026);tg.gain.setValueAtTime(.0001,when+.026);tg.gain.exponentialRampToValueAtTime(amp*.22,when+.029);tg.gain.exponentialRampToValueAtTime(.0001,when+.052);tick.connect(tg);tg.connect(audioCtx.destination);tick.start(when+.026);tick.stop(when+.055);
+ }
+ function updateWheelSound(){
+  if(!audioCtx||!running||Math.abs(v)<.015)return;
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const now=audioCtx.currentTime,spd=Math.abs(v);
+  // Click cadence follows wheel rotation, with a restrained upper limit.
+  const interval=Math.max(.095,Math.min(.42,.34/(.35+spd*.65)));
+  if(!nextDetentAt||nextDetentAt<now-.12)nextDetentAt=now;
+  if(now>=nextDetentAt){dialClick(now,spd);nextDetentAt=now+interval;}
+  lastSoundSpeed=spd;
+ }
+ function stopWheelSound(){nextDetentAt=0;}
+ const P=()=>({a1:+$('a1').value*Math.PI/180,a2:+$('a2').value*Math.PI/180,m1:+$('m1').value,m2:+$('m2').value});
+ const calc=()=>{let p=P(),g=gravity(),f=p.m1*g*Math.sin(p.a1)-p.m2*g*Math.sin(p.a2),total=p.m1+p.m2,a=total>0?f/total:0;return {...p,g,f,a,T:p.m1*(g*Math.sin(p.a1)-a)}};
+ const f=x=>Math.abs(x)<.005?'0.00':x.toFixed(2);
+ function update(){
+  let p=calc();$('a1v').textContent=(p.a1*180/Math.PI).toFixed(0)+'°';$('a2v').textContent=(p.a2*180/Math.PI).toFixed(0)+'°';$('m1v').textContent=p.m1.toFixed(1)+' kg';$('m2v').textContent=p.m2.toFixed(1)+' kg';$('speedv').textContent=(+$('speed').value).toFixed(1)+'×';$('gravityv').textContent=p.g.toFixed(2)+' m/s²';
+  $('accel').textContent=f(Math.abs(p.a));$('tension').textContent=f(p.T);$('velocity').textContent=f(v);$('time').textContent=f(t);
+  $('direction').textContent=Math.abs(p.a)<.001?'System balanced':p.a>0?'m₁ down · m₂ up':'m₂ down · m₁ up';
+  $('explain').textContent='Net driving force = '+f(p.f)+' N. '+(p.f>0?'Left side dominates.':p.f<0?'Right side dominates.':'Forces balance.');
+  $('status').textContent=running?'▶ Running':Math.abs(v)>.001?'Ⅱ Paused':'⏸ Paused';
+ }
+ function tag(text,x,y,color,align='left',font='800 14px Segoe UI'){
+  c.save();c.font=font;c.textAlign=align;c.textBaseline='middle';
+  const w=c.measureText(text).width,padX=6,h=22,tx=align==='center'?x-w/2-padX:align==='right'?x-w-padX:x-padX;
+  c.fillStyle='rgba(4,15,25,.94)';c.strokeStyle='#7895a8';c.lineWidth=1.2;
+  c.beginPath();c.roundRect(tx,y-h/2,w+padX*2,h,6);c.fill();c.stroke();
+  c.fillStyle=color;c.shadowColor='#000';c.shadowBlur=2;c.fillText(text,x,y);c.restore();
+ }
+ function arrow(x,y,dx,dy,color,label,lx=10,ly=-15,align='left'){
+  let x2=x+dx,y2=y+dy;c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();let a=Math.atan2(dy,dx),h=11;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.5),y2-h*Math.sin(a-.5));c.lineTo(x2-h*Math.cos(a+.5),y2-h*Math.sin(a+.5));c.closePath();c.fill();c.restore();
+  tag(label,x2+lx,y2+ly,color,align,'800 13px Segoe UI');
+ }
+ function block(x,y,ang,col,label,m,theta,side){
+  let p=calc();
+  // Draw the block first; force vectors are deliberately anchored outside its
+  // silhouette so they cannot obscure the mass label or merge with the track.
+  c.save();c.translate(x,y);c.rotate(ang);c.fillStyle=col;c.strokeStyle='#fff0c9';c.lineWidth=3;c.shadowColor=col;c.shadowBlur=13;c.fillRect(-22,-22,44,44);c.shadowBlur=0;c.strokeRect(-22,-22,44,44);c.fillStyle='#101c2a';c.font='900 20px Aptos, Segoe UI, Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(label,0,0);c.restore();
+  const ux=side==='left'?Math.cos(theta):-Math.cos(theta),uy=-Math.sin(theta),nx=side==='left'?-Math.sin(theta):Math.sin(theta),ny=-Math.cos(theta);
+  // Offset force origins from the block centre; each vector gets its own lane.
+  const sign=side==='left'?-1:1;
+  const baseX=x+sign*47, baseY=y-37;
+  arrow(baseX,baseY,0,62,'#ff8585',label+'g',12,18,'left');
+  arrow(x+sign*47,y+7,nx*48,ny*48,'#55f0a7','N',side==='left'?12:-12,-18,side==='left'?'left':'right');
+  arrow(x-sign*47,y-7,ux*53,uy*53,'#ffe34f','T',side==='left'?-12:12,-19,side==='left'?'right':'left');
+  const comp=m*p.g*Math.sin(theta),compScale=Math.min(52,comp*1.45);
+  arrow(x+sign*48,y+36,-ux*compScale,-uy*compScale,'#ed9be0',label+'g sinθ',side==='left'?12:-12,22,side==='left'?'left':'right');
+  const aa=calc().a*(side==='left'?1:-1),alen=Math.min(48,Math.abs(aa)*15);
+  if(alen>1) arrow(x-sign*48,y-37,ux*Math.sign(aa)*alen,uy*Math.sign(aa)*alen,'#42dfff','a',side==='left'?-12:12,-22,side==='left'?'right':'left');
+ }
+ function draw(){
+  let p=calc(),cx=500,cy=165,trackLen=390,floorY=565,pulleyR=39;
+  c.clearRect(0,0,1000,610);
+
+  // Each incline meets the pulley at its true tangent point, keeping the
+  // rope straight and exactly aligned with the frictionless track.
+  const leftTop={x:cx-pulleyR*Math.sin(p.a1),y:cy-pulleyR*Math.cos(p.a1)};
+  const rightTop={x:cx+pulleyR*Math.sin(p.a2),y:cy-pulleyR*Math.cos(p.a2)};
+  const leftEnd={x:leftTop.x-trackLen*Math.cos(p.a1),y:leftTop.y+trackLen*Math.sin(p.a1)};
+  const rightEnd={x:rightTop.x+trackLen*Math.cos(p.a2),y:rightTop.y+trackLen*Math.sin(p.a2)};
+
+  // Solid ramp supports sit directly below each frictionless track.
+  c.fillStyle='#123f68';
+  c.beginPath();c.moveTo(leftTop.x,leftTop.y);c.lineTo(leftEnd.x,leftEnd.y);c.lineTo(leftEnd.x,floorY-2);c.lineTo(leftTop.x,floorY-2);c.closePath();c.fill();
+  c.beginPath();c.moveTo(rightTop.x,rightTop.y);c.lineTo(rightEnd.x,rightEnd.y);c.lineTo(rightEnd.x,floorY-2);c.lineTo(rightTop.x,floorY-2);c.closePath();c.fill();
+  // Track top edges: continuous from pulley tangent to the lower ramp ends.
+  c.strokeStyle='#9bd9ef';c.lineWidth=9;c.lineCap='round';
+  c.beginPath();c.moveTo(leftTop.x,leftTop.y);c.lineTo(leftEnd.x,leftEnd.y);
+  c.moveTo(rightTop.x,rightTop.y);c.lineTo(rightEnd.x,rightEnd.y);c.stroke();
+
+  // Floor / reference surface.
+  c.strokeStyle='#8099aa';c.lineWidth=3;c.beginPath();c.moveTo(25,floorY);c.lineTo(975,floorY);c.stroke();
+  for(let x=30;x<975;x+=23){c.beginPath();c.moveTo(x,floorY+1);c.lineTo(x-9,floorY+10);c.strokeStyle='#405a6b';c.lineWidth=1;c.stroke()}
+
+  // Blocks travel along the actual incline direction vectors.
+  let d1=Math.max(55,Math.min(trackLen-48,190+q*65));
+  let d2=Math.max(55,Math.min(trackLen-48,190-q*65));
+  const blockHalfDepth=22;
+  let x1=leftTop.x-d1*Math.cos(p.a1)-Math.sin(p.a1)*blockHalfDepth,y1=leftTop.y+d1*Math.sin(p.a1)-Math.cos(p.a1)*blockHalfDepth;
+  let x2=rightTop.x+d2*Math.cos(p.a2)+Math.sin(p.a2)*blockHalfDepth,y2=rightTop.y+d2*Math.sin(p.a2)-Math.cos(p.a2)*blockHalfDepth;
+
+  // Pulley and rotating spokes.
+  c.save();c.shadowColor='#f2b94b';c.shadowBlur=15;c.fillStyle='#234b63';c.strokeStyle='#ffd36a';c.lineWidth=5;
+  c.beginPath();c.arc(cx,cy,pulleyR,0,Math.PI*2);c.fill();c.stroke();c.restore();
+  c.save();c.translate(cx,cy);c.rotate(-(q*65)/pulleyR);c.strokeStyle='#b9d7e5';c.lineWidth=3.5;
+  for(let i=0;i<8;i++){let a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*9,Math.sin(a)*9);c.lineTo(Math.cos(a)*31,Math.sin(a)*31);c.stroke()}
+  c.restore();
+  c.fillStyle='#f5c65d';c.strokeStyle='#fff0b5';c.lineWidth=2;c.beginPath();c.arc(cx,cy,8,0,Math.PI*2);c.fill();c.stroke();
+
+  // Rope: straight, slope-aligned segments meeting the pulley tangentially.
+  // Each tangent point is perpendicular to its incline-side rope direction.
+  const leftTangent={x:cx-pulleyR*Math.sin(p.a1),y:cy-pulleyR*Math.cos(p.a1)};
+  const rightTangent={x:cx+pulleyR*Math.sin(p.a2),y:cy-pulleyR*Math.cos(p.a2)};
+  // Attach at the centre of the pulley-facing end face, exactly on the block's width centreline.
+  const leftAttach={x:x1+Math.cos(p.a1)*22,y:y1-Math.sin(p.a1)*22};
+  const rightAttach={x:x2-Math.cos(p.a2)*22,y:y2-Math.sin(p.a2)*22};
+  const leftAngle=Math.atan2(leftTangent.y-cy,leftTangent.x-cx);
+  const rightAngle=Math.atan2(rightTangent.y-cy,rightTangent.x-cx);
+  c.strokeStyle='#ffe34f';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';c.beginPath();
+  c.moveTo(leftAttach.x,leftAttach.y);c.lineTo(leftTangent.x,leftTangent.y);
+  c.arc(cx,cy,pulleyR,leftAngle,rightAngle,false);
+  c.lineTo(rightAttach.x,rightAttach.y);c.stroke();
+
+  block(x1,y1,-p.a1,$('color1').value,'m₁',p.m1,p.a1,'left');
+  block(x2,y2,p.a2,$('color2').value,'m₂',p.m2,p.a2,'right');
+
+  // Angle indicators are independent curved markers, placed in clear space
+  // below/outside the blocks and away from the long incline edge strokes.
+  c.save();c.lineWidth=3;c.strokeStyle='#ffffff';c.fillStyle='#ffffff';c.font='800 18px Aptos, Segoe UI, Arial';c.textAlign='center';c.textBaseline='middle';
+  const angleY=floorY-54,arcR=43;
+  c.beginPath();c.arc(leftEnd.x+18,angleY,arcR,-p.a1,0);c.stroke();
+  tag('θ₁',leftEnd.x+72,angleY-13,'#ffffff','center','900 16px Segoe UI');
+  c.beginPath();c.arc(rightEnd.x-18,angleY,arcR,Math.PI,Math.PI+p.a2);c.stroke();
+  tag('θ₂',rightEnd.x-72,angleY-13,'#ffffff','center','900 16px Segoe UI');c.restore();
+  tag('T',cx-75,cy-58,'#ffe34f','center','900 16px Segoe UI');
+  tag('IDEAL PULLEY',cx,cy+67,'#d9edf8','center','800 12px Segoe UI');
+  tag('Frictionless surface',cx,600,'#d9edf8','center','800 13px Segoe UI');
+  tag('m₁ = '+p.m1+' kg',42,38,'#ffd58a','left','900 16px Aptos, Segoe UI, Arial');
+  tag('m₂ = '+p.m2+' kg',958,38,'#d7caff','right','900 16px Aptos, Segoe UI, Arial');
+  tag('a = '+f(Math.abs(p.a))+' m/s²',500,38,'#69e8ff','center','900 16px Aptos, Segoe UI, Arial');
+ }
+ function reset(){cancelAnimationFrame(raf);stopWheelSound();q=0;v=0;t=0;running=false;last=0;update();draw()}
+ function tick(now){
+  if(!running)return;
+  let frameDt=Math.min((now-last)/1000||0,.05);last=now;
+  let remaining=frameDt*(+$('speed').value)*0.65,p=calc();
+  // Substeps avoid jerky jumps when the animation speed is increased.
+  while(remaining>0){
+   let dt=Math.min(remaining,1/240),old=v;
+   v+=p.a*dt;t+=dt;q+=(old+v)*.5*dt;remaining-=dt;
+   const travelLimit=Math.min((390-48-190)/65,(190-55)/65);
+    if(Math.abs(q)>=travelLimit){q=Math.sign(q)*travelLimit;v=0;running=false;break}
+  }
+  update();draw();updateWheelSound();if(running)raf=requestAnimationFrame(tick);else stopWheelSound();
+ }
+ $('play').onclick=()=>{if(running)return;running=true;last=0;startWheelSound();update();raf=requestAnimationFrame(tick)};$('pause').onclick=()=>{running=false;cancelAnimationFrame(raf);stopWheelSound();update()};$('reset').onclick=reset;
+ ['a1','a2','m1','m2','gravity'].forEach(id=>$(id).addEventListener('input',reset));
+ ['color1','color2'].forEach(id=>$(id).addEventListener('input',()=>{const pal=document.querySelector('.palette[data-for="'+id+'"]');pal.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color.toLowerCase()===$(id).value.toLowerCase())));draw()}));
+ document.querySelectorAll('.palette .swatch').forEach(b=>b.addEventListener('click',()=>{const pal=b.closest('.palette'),id=pal.dataset.for;$(id).value=b.dataset.color;pal.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()}));
+ $('speed').addEventListener('input',()=>{update()});
+ document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{b.dataset.v.split(',').forEach((x,i)=>$('a1 a2 m1 m2'.split(' ')[i]).value=x);reset()});
+ update();draw();
+})();
+</script>
+</body></html>
