@@ -53,7 +53,7 @@ select,button{font:inherit;color:var(--ink);background:#193b52;border:1px solid 
 <script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
-const S={mode:'incline',q:0,v:0,t:0,run:false,last:0,raf:0,color:'#f2a541',audio:null,osc:null,oscGain:null,next:0};
+const S={mode:'incline',q:0,v:0,t:0,run:false,last:0,raf:0,color:'#f2a541',audio:null,osc:null,oscGain:null,dialAudio:null,soundVoices:[],next:0};
 const val=id=>+$(id).value, g=()=>val('gravity'), mu=()=>$('friction').checked?val('mu'):0, wheels=()=>val('wheels');
 const fmt=n=>Math.abs(n)<.005?'0.00':n.toFixed(2), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function setMode(){S.mode=$('mode').value;S.q=0;S.v=0;S.t=0;S.run=false;cancelAnimationFrame(S.raf);stopSound();
@@ -116,17 +116,16 @@ function wheel(x,y,r,rot=0){
 function block(x,y,w,h,text,col=S.color,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=col;ctx.shadowBlur=13;rounded(-w/2,-h/2,w,h,7,col,'#fff0c9');ctx.shadowBlur=0;ctx.fillStyle='#132333';ctx.font='bold 19px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,0,0);ctx.restore()}
 function tag(text,x,y){ctx.font='bold 15px Segoe UI';ctx.textAlign='center';ctx.fillStyle='#d8eaf5';ctx.fillText(text,x,y)}
 function drawIncline(){
- const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=178,R=42,travel=clamp(S.q*34,-120,120),len=470;
- const tL=[cx-R*.72,cy+R*.69],tR=[cx+R*.72,cy+R*.69],le=[tL[0]-len*Math.cos(A),tL[1]+len*Math.sin(A)],re=[tR[0]+len*Math.cos(B),tR[1]+len*Math.sin(B)];
- ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(tL[0],tL[1]);ctx.lineTo(le[0],le[1]);ctx.lineTo(le[0],625);ctx.lineTo(tL[0],625);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(tR[0],tR[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],625);ctx.lineTo(tR[0],625);ctx.closePath();ctx.fill();
- line([tL,le],'#a5dced',9);line([tR,re],'#a5dced',9);
- const d1=clamp(220+travel,100,355),d2=clamp(220-travel,100,355),w=58,h=50;
- const u1=[-Math.cos(A),Math.sin(A)],n1=[-Math.sin(A),-Math.cos(A)],u2=[Math.cos(B),Math.sin(B)],n2=[Math.sin(B),-Math.cos(B)];
- const c1=[tL[0]+u1[0]*d1+n1[0]*h/2,tL[1]+u1[1]*d1+n1[1]*h/2],c2=[tR[0]+u2[0]*d2+n2[0]*h/2,tR[1]+u2[1]*d2+n2[1]*h/2];
- const a1=[c1[0]+u1[0]*w*.43,c1[1]+u1[1]*w*.43],a2=[c2[0]+u2[0]*w*.43,c2[1]+u2[1]*w*.43];
- line([a1,tL],'#ffe45c',2);ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*.75,Math.PI*.25,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.stroke();line([tR,a2],'#ffe45c',2);
- wheel(cx,cy,R,-S.q*34/R);block(c1[0],c1[1],w,h,'m₁',S.color,-A);block(c2[0],c2[1],w,h,'m₂','#9c8be9',B);
- tag('θ₁ '+val('angle1')+'°',le[0]+80,590);tag('θ₂ '+val('angle2')+'°',re[0]-80,590);tag('Taut rope · grooved sheave',550,70);
+ const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=178,R=42,travel=clamp(S.q*34,-120,120),len=470,apex=[cx,cy+R*.78];
+ const le=[cx-len*Math.cos(A),apex[1]+len*Math.sin(A)],re=[cx+len*Math.cos(B),apex[1]+len*Math.sin(B)];
+ ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(le[0],le[1]);ctx.lineTo(apex[0],apex[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],625);ctx.lineTo(le[0],625);ctx.closePath();ctx.fill();line([le,apex],'#a5dced',9);line([apex,re],'#a5dced',9);
+ const d1=clamp(220+travel,100,355),d2=clamp(220-travel,100,355),w=58,h=50,u1=[-Math.cos(A),Math.sin(A)],n1=[-Math.sin(A),-Math.cos(A)],u2=[Math.cos(B),Math.sin(B)],n2=[Math.sin(B),-Math.cos(B)];
+ const c1=[apex[0]+u1[0]*d1+n1[0]*h/2,apex[1]+u1[1]*d1+n1[1]*h/2],c2=[apex[0]+u2[0]*d2+n2[0]*h/2,apex[1]+u2[1]*d2+n2[1]*h/2];
+ const p1=[c1[0]+u1[0]*w*.48+n1[0]*h*.48,c1[1]+u1[1]*w*.48+n1[1]*h*.48],p2=[c2[0]+u2[0]*w*.48+n2[0]*h*.48,c2[1]+u2[1]*w*.48+n2[1]*h*.48];
+ const tangent=(P,target)=>{const dx=P[0]-cx,dy=P[1]-cy,d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(R/d,-1,1)),aa=[phi+off,phi-off].map(a=>(a+Math.PI*2)%(Math.PI*2));let best=aa[0],err=10;for(const a of aa){const e=Math.abs(Math.atan2(Math.sin(a-target),Math.cos(a-target)));if(e<err){err=e;best=a}}return [cx+R*Math.cos(best),cy+R*Math.sin(best),best]};
+ const tl=tangent(p1,4.05),tr=tangent(p2,5.37);wheel(cx,cy,R,-S.q*34/R);
+ line([p1,[tl[0],tl[1]]],'#f6d85e',2.1);ctx.beginPath();ctx.arc(cx,cy,R,tl[2],tr[2],false);ctx.strokeStyle='#f6d85e';ctx.lineWidth=2.1;ctx.stroke();line([[tr[0],tr[1]],p2],'#f6d85e',2.1);
+ block(c1[0],c1[1],w,h,'m₁',S.color,-A);block(c2[0],c2[1],w,h,'m₂','#9c8be9',B);tag('θ₁ '+val('angle1')+'°',le[0]+80,590);tag('θ₂ '+val('angle2')+'°',re[0]-80,590);tag('Continuous ramp · rope seated over sheave',550,70);
 }
 function drawPlatform(){
  const alpha=val('angle1')*Math.PI/180,leftX=270,rightX=830,baseY=360,ux=Math.cos(alpha),uy=-Math.sin(alpha),shift=clamp(S.q*28,-95,95),surfaceY=x=>baseY-(x-550)*Math.tan(alpha),yL=surfaceY(leftX),yR=surfaceY(rightX),R=34;
@@ -180,28 +179,10 @@ function frame(now){if(!S.run)return;let dt=Math.min((now-S.last)/1000||0,.04);S
  if(Math.abs(S.q)>4.2){S.q=Math.sign(S.q)*4.2;S.v=0;S.run=false;break}}
  update();draw();soundTick();if(S.run)S.raf=requestAnimationFrame(frame);else stopSound();
 }
-function startSound(){
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- try{if(!S.audio)S.audio=new AC();if(S.audio.state==='suspended')S.audio.resume();S.next=0;
- if(S.osc){try{S.osc.stop()}catch(e){}}
- S.osc=S.audio.createOscillator();S.oscGain=S.audio.createGain();S.osc.type='sine';S.osc.frequency.value=52;S.oscGain.gain.value=.0001;S.osc.connect(S.oscGain);S.oscGain.connect(S.audio.destination);S.osc.start();
- }catch(e){S.audio=null}
-}
-function clickSound(when,velocity){
- if(!S.audio)return;const amp=Math.min(.012,.0035+velocity*.00025);
- const make=(freq,dur,gain)=>{const o=S.audio.createOscillator(),g=S.audio.createGain(),f=S.audio.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(freq,when);o.frequency.exponentialRampToValueAtTime(freq*.72,when+dur);f.type='lowpass';f.frequency.value=1500;g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(gain,when+.004);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(f);f.connect(g);g.connect(S.audio.destination);o.start(when);o.stop(when+dur)};
- make(920,.035,amp);make(430,.065,amp*.42);
-}
-function soundTick(){
- if(!S.audio||!S.run)return;const speed=Math.abs(S.v);if(S.audio.state==='suspended')S.audio.resume();
- if(S.osc&&S.oscGain){S.osc.frequency.setTargetAtTime(48+speed*2,S.audio.currentTime,.08);S.oscGain.gain.setTargetAtTime(speed>.015?.0015+Math.min(.002,speed*.0001):.0001,S.audio.currentTime,.08)}
- if(speed<.015)return;
- const now=S.audio.currentTime,interval=Math.max(.15,Math.min(.48,.30/(.25+speed*.5)));
- if(!S.next||S.next<now-.12)S.next=now;if(now>=S.next){clickSound(now,speed);S.next=now+interval}
-}
-function stopSound(){
- S.next=0;if(S.audio&&S.oscGain){try{S.oscGain.gain.setTargetAtTime(.0001,S.audio.currentTime,.025)}catch(e){}}
-}
+function startSound(){try{if(!S.dialAudio){S.dialAudio=new Audio('https://sfxmint.com/dl/ui-click-83.mp3');S.dialAudio.preload='auto';S.dialAudio.volume=.22}S.next=0;S.soundVoices=[]}catch(e){S.dialAudio=null}}
+function clickSound(when,velocity){if(!S.dialAudio)return;try{const voice=S.dialAudio.cloneNode();voice.volume=.22;S.soundVoices=S.soundVoices||[];S.soundVoices.push(voice);voice.play().catch(()=>{});voice.addEventListener('ended',()=>{S.soundVoices=S.soundVoices.filter(v=>v!==voice)},{once:true})}catch(e){}}
+function soundTick(){if(!S.run)return;const speed=Math.abs(S.v);if(speed<.015)return;const wheelRate=speed*34/42,interval=Math.max(.11,Math.min(.65,.24/Math.max(.08,wheelRate))),now=performance.now()/1000;if(!S.next||S.next<now-.15)S.next=now;if(now>=S.next){clickSound(now,speed);S.next=now+interval}}
+function stopSound(){S.next=0;if(S.soundVoices){for(const v of S.soundVoices){try{v.pause();v.currentTime=0}catch(e){}}S.soundVoices=[]}}
 $('play').onclick=()=>{if(S.run)return;S.run=true;S.last=0;startSound();update();S.raf=requestAnimationFrame(frame)};
 $('pause').onclick=()=>{S.run=false;cancelAnimationFrame(S.raf);stopSound();update()};
 $('reset').onclick=reset;$('mode').onchange=setMode;
