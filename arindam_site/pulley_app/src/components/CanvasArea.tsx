@@ -681,19 +681,19 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
         '#10B981'
       );
 
-      // Continuous Wire Alignment passing through block center coordinates
+      // The attachment coordinate is the midpoint of the outermost block's width
+      // (the block's centre along the ramp), not either corner.
       const lastLeftDist = d1 + (leftMasses.length - 1) * (massH + 8);
       const lastRightDist = d2 + (rightMasses.length - 1) * (massH + 8);
 
       const wire1EndX = leftTangentX + lastLeftDist * dir1.x;
       const wire1EndY = leftTangentY + lastLeftDist * dir1.y;
-
       const wire2EndX = rightTangentX + lastRightDist * dir2.x;
       const wire2EndY = rightTangentY + lastRightDist * dir2.y;
 
       const leftArcAngle = -Math.PI / 2 - rad1;
       const rightArcAngle = -Math.PI / 2 + rad2;
-      // Keep the straight rope runs a few pixels above (and parallel to) the ramp.
+      // Keep each straight run exactly parallel to, and visibly above, its ramp.
       const ropeOffset = 3;
       const ropeLeftTangentX = leftTangentX + ropeOffset * norm1.x;
       const ropeLeftTangentY = leftTangentY + ropeOffset * norm1.y;
@@ -704,14 +704,27 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
       const ropeRightEndX = wire2EndX + ropeOffset * norm2.x;
       const ropeRightEndY = wire2EndY + ropeOffset * norm2.y;
 
-      ctx.beginPath();
-      ctx.moveTo(ropeLeftEndX, ropeLeftEndY);
-      ctx.lineTo(ropeLeftTangentX, ropeLeftTangentY);
-      ctx.arc(apexX, pulleyCenterY, R + ropeOffset, leftArcAngle, rightArcAngle, false);
-      ctx.lineTo(ropeRightEndX, ropeRightEndY);
-      ctx.strokeStyle = ropeColor;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      // Dark edge plus coloured core keeps the rope legible against either ramp theme.
+      const drawInclineRope = () => {
+        ctx.beginPath();
+        ctx.moveTo(ropeLeftEndX, ropeLeftEndY);
+        ctx.lineTo(ropeLeftTangentX, ropeLeftTangentY);
+        ctx.arc(apexX, pulleyCenterY, R + ropeOffset, leftArcAngle, rightArcAngle, false);
+        ctx.lineTo(ropeRightEndX, ropeRightEndY);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#071521';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ropeLeftEndX, ropeLeftEndY);
+        ctx.lineTo(ropeLeftTangentX, ropeLeftTangentY);
+        ctx.arc(apexX, pulleyCenterY, R + ropeOffset, leftArcAngle, rightArcAngle, false);
+        ctx.lineTo(ropeRightEndX, ropeRightEndY);
+        ctx.strokeStyle = ropeColor;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      };
+      drawInclineRope();
 
       // Left Stacked Mass Blocks (Normal vector offset resting 100% flush ON TOP of inclined surface)
       leftMasses.forEach((mVal, i) => {
@@ -727,9 +740,13 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
         drawMassBox(ctx, 0, -massH / 2, massW, massH, `mL${i + 1}`, mVal, isHov1 && i === 0, '#0284C7', '#38BDF8');
         ctx.restore();
 
-        // Pin connector dot at string line
+        // Visible rope eye at the midpoint of this block's width.
         ctx.beginPath();
-        ctx.arc(pinX, pinY, 3.5, 0, Math.PI * 2);
+        ctx.arc(pinX, pinY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#071521';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(pinX, pinY, 2.8, 0, Math.PI * 2);
         ctx.fillStyle = isLight ? '#0284C7' : '#38BDF8';
         ctx.fill();
 
@@ -771,9 +788,13 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
         drawMassBox(ctx, 0, -massH / 2, massW, massH, `mR${i + 1}`, mVal, isHov2 && i === 0, '#E11D48', '#FB7185');
         ctx.restore();
 
-        // Pin connector dot at string line
+        // Visible rope eye at the midpoint of this block's width.
         ctx.beginPath();
-        ctx.arc(pinX, pinY, 3.5, 0, Math.PI * 2);
+        ctx.arc(pinX, pinY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#071521';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(pinX, pinY, 2.8, 0, Math.PI * 2);
         ctx.fillStyle = isLight ? '#E11D48' : '#FB7185';
         ctx.fill();
 
