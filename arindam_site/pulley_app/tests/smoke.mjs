@@ -17,11 +17,9 @@ try {
   await page.getByRole('button', { name: /Three-mass track/i }).click();
   await page.getByText('Raised track tilt').waitFor();
 
-  await page.getByRole('button', { name: /Multi-pulley tackle/i }).click();
-  const arrangement = page.locator('select').filter({ has: page.locator('option[value="compound_61"]') });
-  await arrangement.waitFor();
-  await arrangement.selectOption('compound_61');
-  if (await arrangement.inputValue() !== 'compound_61') throw new Error('Pulley arrangement selector did not change to 6:1');
+  if (await page.getByRole('button', { name: /Multi-pulley tackle/i }).count() !== 0) {
+    throw new Error('Removed multi-gear pulley mode is still visible');
+  }
 
   await page.getByRole('button', { name: /Two-mass incline/i }).last().click();
   const before = await canvas.evaluate(el => el.toDataURL());
@@ -34,7 +32,7 @@ try {
   if (errors.length) throw new Error('Browser runtime errors: ' + errors.join(' | '));
   fs.mkdirSync('artifacts', { recursive: true });
   await page.screenshot({ path: 'artifacts/pulley-smoke.png', fullPage: true });
-  console.log('PASS: canvas rendered; three-mass tilt control appeared; 6:1 pulley selector worked; simulation animated; no page errors.');
+  console.log('PASS: canvas rendered; only the two requested simulator modes remain; three-mass tilt control appeared; two-mass simulation animated; no page errors.');
 } finally {
   await browser.close();
 }
