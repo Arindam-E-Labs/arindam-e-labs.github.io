@@ -115,19 +115,28 @@ function tag(text,x,y){ctx.font='bold 15px Segoe UI';ctx.textAlign='center';ctx.
 function drawIncline(){
  const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=132,R=43;
  const apex=[550,175],left=[95,175+455*Math.tan(A)],right=[1005,175+455*Math.tan(B)];
- // Continuous triangular support: the two track faces share exactly the same apex.
  ctx.fillStyle='#123e5d';ctx.beginPath();ctx.moveTo(left[0],left[1]);ctx.lineTo(apex[0],apex[1]);ctx.lineTo(right[0],right[1]);ctx.lineTo(1005,650);ctx.lineTo(95,650);ctx.closePath();ctx.fill();
  line([left,apex],'#9bd9ed',10);line([apex,right],'#9bd9ed',10);
  const travel=clamp(S.q*68,-125,125),s1=clamp(230+travel,115,365),s2=clamp(230-travel,115,365),u1=[-Math.cos(A),Math.sin(A)],u2=[Math.cos(B),Math.sin(B)],n1=[-Math.sin(A),-Math.cos(A)],n2=[Math.sin(B),-Math.cos(B)],w=60,h=52;
  const c1=[apex[0]+u1[0]*s1+n1[0]*h/2,apex[1]+u1[1]*s1+n1[1]*h/2],c2=[apex[0]+u2[0]*s2+n2[0]*h/2,apex[1]+u2[1]*s2+n2[1]*h/2];
  const anchor1=[c1[0]-u1[0]*w*.42+n1[0]*h*.42,c1[1]-u1[1]*w*.42+n1[1]*h*.42],anchor2=[c2[0]-u2[0]*w*.42+n2[0]*h*.42,c2[1]-u2[1]*w*.42+n2[1]*h*.42];
- const tangent=(P,side)=>{let dx=P[0]-cx,dy=P[1]-cy,d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(R/d,-1,1)),a=phi+(side?off:-off);return [cx+R*Math.cos(a),cy+R*Math.sin(a),a]};
- const t1=tangent(anchor1,1),t2=tangent(anchor2,0);
- // Draw wheel behind rope; rope is one unbroken path from block to block.
+ // Compute both mathematical tangent points, then select the upper/outboard
+ // tangent on each side so the rope wraps over the top of the sheave.
+ const tangentCandidates=P=>{
+  const dx=P[0]-cx,dy=P[1]-cy,d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(R/d,-1,1));
+  return [phi+off,phi-off].map(t=>[cx+R*Math.cos(t),cy+R*Math.sin(t),t]);
+ };
+ const cands1=tangentCandidates(anchor1),cands2=tangentCandidates(anchor2);
+ const t1=cands1.filter(t=>t[0]<cx).sort((p,q)=>p[1]-q[1])[0]||cands1[0];
+ const t2=cands2.filter(t=>t[0]>cx).sort((p,q)=>p[1]-q[1])[0]||cands2[0];
+ let end=t2[2];while(end<t1[2])end+=Math.PI*2;
  wheel(cx,cy,R,-S.rot);
- line([anchor1,[t1[0],t1[1]]],'#f7d75c',2.1);
- ctx.beginPath();ctx.arc(cx,cy,R,t1[2],t2[2],false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.1;ctx.stroke();
- line([[t2[0],t2[1]],anchor2],'#f7d75c',2.1);
+ // One continuous rope: block -> tangent -> outside top groove -> tangent -> block.
+ const rope=(pts)=>{line(pts,'#071521',6);line(pts,'#ffe36b',2.8)};
+ rope([anchor1,[t1[0],t1[1]]]);
+ ctx.beginPath();ctx.arc(cx,cy,R+1,t1[2],end,false);ctx.strokeStyle='#071521';ctx.lineWidth=6;ctx.lineCap='round';ctx.stroke();
+ ctx.beginPath();ctx.arc(cx,cy,R+1,t1[2],end,false);ctx.strokeStyle='#ffe36b';ctx.lineWidth=2.8;ctx.stroke();
+ rope([[t2[0],t2[1]],anchor2]);
  block(c1[0],c1[1],w,h,'m₁',S.color,-A);block(c2[0],c2[1],w,h,'m₂','#a99af0',B);
  tag('One continuous rope · one fixed grooved sheave',550,45);
 }
