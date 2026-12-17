@@ -154,13 +154,13 @@ function drawTackle(){
   rope([[fx[0]-R-18,topY-R-22],[mx[0]-R,lowerY]]);
   for(let i=0;i<moving;i++){
    const x=mx[i];
-   ctx.beginPath();ctx.arc(x,lowerY,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
+   ctx.beginPath();ctx.arc(x,lowerY,R,Math.PI,0,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
    rope([[x+R,lowerY],[fx[i]+R,topY]]);
-   ctx.beginPath();ctx.arc(fx[i],topY,R,0,Math.PI,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
+   ctx.beginPath();ctx.arc(fx[i],topY,R,0,Math.PI,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();
    if(i+1<moving)rope([[fx[i]-R,topY],[mx[i+1]-R,lowerY]]);
   }
   let endX=fx[moving-1]-R;
-  if(fixed>moving){const x=fx[fixed-1];rope([[endX,topY],[x+R,topY]]);ctx.beginPath();ctx.arc(x,topY,R,0,Math.PI,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();endX=x-R}
+  if(fixed>moving){const x=fx[fixed-1];rope([[endX,topY],[x+R,topY]]);ctx.beginPath();ctx.arc(x,topY,R,0,Math.PI,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();endX=x-R}
   rope([[endX,topY],[endX,topY+220]]);
  }else{
   const x=fx[0];ctx.beginPath();ctx.arc(x,topY,R,0,Math.PI*2);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.3;ctx.stroke();rope([[x-R,topY],[x-R,topY+220]]);
