@@ -1,5 +1,6 @@
 name: Build and browser-test Arindam E-Labs pulley simulator
 on:
+  # Manual rebuild remains available for publishing the static app.
   workflow_dispatch:
   push:
     branches: [main]
