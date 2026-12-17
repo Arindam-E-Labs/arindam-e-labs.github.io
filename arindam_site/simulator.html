@@ -141,34 +141,50 @@ function drawIncline(){
  tag('One continuous rope · one fixed grooved sheave',550,45);
 }
 function drawPlatform(){
- const a=val('angle1')*Math.PI/180,leftX=265,rightX=835,midX=550,baseY=385,R=35,ropeLift=15;
- const ux=Math.cos(a),uy=-Math.sin(a),nx=-Math.sin(a),ny=-Math.cos(a),shift=clamp(S.q*55,-105,105);
- const surf=x=>baseY-(x-midX)*Math.tan(a),P1=[leftX,surf(leftX)],P2=[rightX,surf(rightX)];
- const E1=[P1[0]+nx*ropeLift,P1[1]+ny*ropeLift],E2=[P2[0]+nx*ropeLift,P2[1]+ny*ropeLift];
- const C1=[E1[0]+nx*R,E1[1]+ny*R],C2=[E2[0]+nx*R,E2[1]+ny*R];
- const bx=midX+shift*ux,by=baseY+shift*uy,bw=78,bh=56;
- const center=[bx+nx*bh/2,by+ny*bh/2];
- const pL=[bx-ux*bw/2+nx*ropeLift,by-uy*bw/2+ny*ropeLift],pR=[bx+ux*bw/2+nx*ropeLift,by+uy*bw/2+ny*ropeLift];
- const leftSide=[C1[0]-R,C1[1]],rightSide=[C2[0]+R,C2[1]],y1=leftSide[1]+154-shift,y3=rightSide[1]+154+shift;
- ctx.fillStyle='#143d59';ctx.beginPath();ctx.moveTo(P1[0],P1[1]);ctx.lineTo(P2[0],P2[1]);ctx.lineTo(P2[0],P2[1]+145);ctx.lineTo(P1[0],P1[1]+145);ctx.closePath();ctx.fill();
+ const angle=clamp(val('angle1'),0,35)*Math.PI/180;
+ const leftX=200,rightX=800,midX=500,midY=290,R=34;
+ const ux=Math.cos(angle),uy=-Math.sin(angle),nx=-Math.sin(angle),ny=-Math.cos(angle);
+ const half=(rightX-leftX)/2;
+ const P1=[midX-half*ux,midY-half*uy],P2=[midX+half*ux,midY+half*uy];
+ const C1=[P1[0]+nx*R,P1[1]+ny*R],C2=[P2[0]+nx*R,P2[1]+ny*R];
+ const travel=clamp(S.q*50,-105,105),trackPoint=[midX+travel*ux,midY+travel*uy];
+ const bw=76,bh=54;
+ // A rotated block rests ON the track: its centre is half a block-height
+ // along the outward normal from the track, never below the track surface.
+ const center=[trackPoint[0]+nx*bh/2,trackPoint[1]+ny*bh/2];
+ const anchorL=[trackPoint[0]-ux*bw/2,trackPoint[1]-uy*bw/2];
+ const anchorR=[trackPoint[0]+ux*bw/2,trackPoint[1]+uy*bw/2];
+ const leftTangent=[C1[0]-R,C1[1]],rightTangent=[C2[0]+R,C2[1]];
+ const yLeft=leftTangent[1]+126-travel*.15,yRight=rightTangent[1]+126+travel*.15;
+ // Track body and its top edge.
+ ctx.fillStyle='#143d59';ctx.beginPath();ctx.moveTo(P1[0],P1[1]);ctx.lineTo(P2[0],P2[1]);ctx.lineTo(P2[0],P2[1]+155);ctx.lineTo(P1[0],P1[1]+155);ctx.closePath();ctx.fill();
  line([P1,P2],'#a9dff0',8);
+ // Two real fixed sheaves sit just outside the track ends.
  wheel(C1[0],C1[1],R,-S.rot);wheel(C2[0],C2[1],R,S.rot);
- block(center[0],center[1],bw,bh,'m₂','#a99af0',-a);
- block(leftSide[0],y1,58,52,'m₁',S.color);block(rightSide[0],y3,58,52,'m₃','#62c6e8');
- // Draw a dark underlay plus bright core so the rope is visibly distinct from the track.
- const rope=(pts)=>{line(pts,'#071521',7);line(pts,'#ffe36b',3.2)};
- rope([pL,E1]);
- const a1=Math.atan2(E1[1]-C1[1],E1[0]-C1[0]);
- ctx.beginPath();ctx.arc(C1[0],C1[1],R,a1,Math.PI,false);ctx.strokeStyle='#071521';ctx.lineWidth=7;ctx.lineCap='round';ctx.stroke();
- ctx.beginPath();ctx.arc(C1[0],C1[1],R,a1,Math.PI,false);ctx.strokeStyle='#ffe36b';ctx.lineWidth=3.2;ctx.stroke();
- rope([leftSide,[leftSide[0],y1-27]]);
- rope([pR,E2]);
- const a2=Math.atan2(E2[1]-C2[1],E2[0]-C2[0]);
- ctx.beginPath();ctx.arc(C2[0],C2[1],R,a2,0,true);ctx.strokeStyle='#071521';ctx.lineWidth=7;ctx.stroke();
- ctx.beginPath();ctx.arc(C2[0],C2[1],R,a2,0,true);ctx.strokeStyle='#ffe36b';ctx.lineWidth=3.2;ctx.stroke();
- rope([rightSide,[rightSide[0],y3-27]]);
- for(const p of [pL,pR]){ctx.beginPath();ctx.arc(p[0],p[1],4,0,Math.PI*2);ctx.fillStyle='#ffe36b';ctx.fill();ctx.strokeStyle='#071521';ctx.lineWidth=1.4;ctx.stroke()}
- tag('Rigid tilting track · '+val('angle1')+'° · two independent ropes',550,65);
+ // Block is drawn above the track. Its lower face is tangent to the surface.
+ block(center[0],center[1],bw,bh,'m₂','#a99af0',-angle);
+ block(leftTangent[0],yLeft,58,52,'m₁',S.color);
+ block(rightTangent[0],yRight,58,52,'m₃','#62c6e8');
+ // Draw the two independent ropes on top of the track and bodies.
+ // Each straight segment lies exactly along the track and terminates at
+ // the lower side corner of the block.
+ const rope=(pts)=>{line(pts,'#071521',6);line(pts,'#ffe36b',2.8)};
+ rope([anchorL,P1]);
+ rope([anchorR,P2]);
+ // At both wheels, rope enters at the track tangent (-normal), wraps around
+ // the outside quadrant, then leaves vertically from the outermost rim.
+ const contactAngle=Math.atan2(-ny,-nx);
+ ctx.beginPath();ctx.arc(C1[0],C1[1],R,contactAngle,Math.PI,false);
+ ctx.strokeStyle='#071521';ctx.lineWidth=6;ctx.lineCap='round';ctx.stroke();
+ ctx.beginPath();ctx.arc(C1[0],C1[1],R,contactAngle,Math.PI,false);
+ ctx.strokeStyle='#ffe36b';ctx.lineWidth=2.8;ctx.stroke();
+ rope([leftTangent,[leftTangent[0],yLeft-27]]);
+ ctx.beginPath();ctx.arc(C2[0],C2[1],R,contactAngle,0,true);
+ ctx.strokeStyle='#071521';ctx.lineWidth=6;ctx.stroke();
+ ctx.beginPath();ctx.arc(C2[0],C2[1],R,contactAngle,0,true);
+ ctx.strokeStyle='#ffe36b';ctx.lineWidth=2.8;ctx.stroke();
+ rope([rightTangent,[rightTangent[0],yRight-27]]);
+ tag('Inclined track · two independent ropes · two fixed pulleys',500,45);
 }
 function drawTackle(){
  const total=wheels(),pairs=total/2,R=29,topY=150;
