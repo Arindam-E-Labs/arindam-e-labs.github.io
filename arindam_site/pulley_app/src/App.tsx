@@ -82,7 +82,7 @@ export default function App() {
   // Calculate dynamic acceleration and tension
   const calculatePhysics = useCallback(
     (currentY1: number, currentY2: number, currentY3: number, currentV: number) => {
-      const { m1, m2, m3, mPulley, friction, surfaceFriction, inclineAngle, inclineAngle2, gravity } = params;
+      const { m1, m2, m3, mPulley, friction, surfaceFriction, inclineAngle, gravity } = params;
       const mode = state.mode;
 
       if (mode === 'double_atwood') {
@@ -146,54 +146,10 @@ export default function App() {
           tension3: Math.max(0, tension3),
           MA: 1,
         };
-      } else if (mode === 'double_incline') {
-        // Double Inclined Ramp Apex System
-        const rad1 = (inclineAngle * Math.PI) / 180;
-        const rad2 = (inclineAngle2 * Math.PI) / 180;
-        const mu1 = params.surfaceFriction1 ?? params.surfaceFriction ?? 0;
-        const mu2 = params.surfaceFriction2 ?? params.surfaceFriction ?? 0;
-
-        const f_g1 = m1 * gravity * Math.sin(rad1);
-        const f_g2 = m2 * gravity * Math.sin(rad2);
-        
-        const normal1 = m1 * gravity * Math.cos(rad1);
-        const normal2 = m2 * gravity * Math.cos(rad2);
-        const fric1 = mu1 * normal1;
-        const fric2 = mu2 * normal2;
-        const totalFric = fric1 + fric2;
-
-        let netDrive = f_g2 - f_g1;
-        if (Math.abs(currentV) > 0.001) {
-          netDrive -= Math.sign(currentV) * totalFric;
-        } else if (Math.abs(netDrive) <= totalFric) {
-          netDrive = 0;
-        } else {
-          netDrive -= Math.sign(netDrive) * totalFric;
-        }
-
-        const totalInertia = m1 + m2 + 0.5 * mPulley;
-        const accel = totalInertia > 0 ? netDrive / totalInertia : 0;
-
-        const dir = accel !== 0 ? Math.sign(accel) : (currentV !== 0 ? Math.sign(currentV) : (netDrive !== 0 ? Math.sign(netDrive) : 1));
-
-        let tension1 = f_g1 + m1 * accel + dir * fric1;
-        let tension2 = f_g2 - m2 * accel - dir * fric2;
-
-        return {
-          accel,
-          accel1: -accel,
-          accel2: accel,
-          accel3: 0,
-          tension1: Math.max(0, tension1),
-          tension2: Math.max(0, tension2),
-          tension3: 0,
-          MA: 1,
-        };
       } else {
         // Standard, Ramp, Multi-Pulley Rigs
         const MA = getMechanicalAdvantage(mode);
-        const isInclined = mode === 'inclined';
-        const sinTheta = isInclined ? Math.sin((inclineAngle * Math.PI) / 180) : 1;
+        const sinTheta = 1;
 
         let numPulleys = 1;
         if (mode === 'block_tackle_21') numPulleys = 2;
@@ -206,9 +162,8 @@ export default function App() {
 
         let netForce = m1 * gravity * sinTheta - (m2 * gravity) / MA;
 
-        if (friction > 0 || (isInclined && surfaceFriction > 0)) {
-          const normalForce = isInclined ? m1 * gravity * Math.cos((inclineAngle * Math.PI) / 180) : 0;
-          const fricForce = friction * (1.5 * numPulleys) + (isInclined ? surfaceFriction * normalForce : 0);
+        if (friction > 0) {
+          const fricForce = friction * (1.5 * numPulleys);
           if (Math.abs(currentV) > 0.001) {
             netForce -= Math.sign(currentV) * fricForce;
           } else if (Math.abs(netForce) <= fricForce) {
@@ -285,9 +240,6 @@ export default function App() {
             nextY1 = prev.y1 - nextV * dt;
             nextY2 = prev.y2 + nextV * dt;
             nextY3 = prev.y3 + nextV * dt;
-          } else if (prev.mode === 'double_incline') {
-            nextY1 = prev.y1 - nextV * dt;
-            nextY2 = prev.y2 + nextV * dt;
           } else {
             nextY1 = prev.y1 + nextV * dt;
             nextY2 = prev.y2 - (nextV / MA) * dt;
