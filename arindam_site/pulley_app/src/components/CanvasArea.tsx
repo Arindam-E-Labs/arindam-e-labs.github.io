@@ -502,47 +502,37 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
       const rightMasses = params.rightMasses || [m2];
 
       // Ramp lengths and boundary clamping
-      const rampLength1 = inclineAngle === 0 ? 380 : (inclineAngle === 90 ? (groundY - leftTangentY) : Math.max(380, (groundY - apexY) / Math.sin(rad1)));
+      const rampLength1 = inclineAngle === 0 ? 380 : (inclineAngle === 90 ? (groundY - leftTangentY) : Math.max(380, (groundY - leftTangentY) / Math.sin(rad1)));
       const minDistance1 = R + massH / 2 + 10;
       const maxDistance1 = Math.max(minDistance1 + 20, rampLength1 - leftMasses.length * (massH + 8));
       const d1_raw = 110 + y1 * 40;
       const d1 = Math.max(minDistance1, Math.min(maxDistance1, d1_raw));
 
-      const rampLength2 = inclineAngle2 === 0 ? 380 : (inclineAngle2 === 90 ? (groundY - rightTangentY) : Math.max(380, (groundY - apexY) / Math.sin(rad2)));
+      const rampLength2 = inclineAngle2 === 0 ? 380 : (inclineAngle2 === 90 ? (groundY - rightTangentY) : Math.max(380, (groundY - rightTangentY) / Math.sin(rad2)));
       const minDistance2 = R + massH / 2 + 10;
       const maxDistance2 = Math.max(minDistance2 + 20, rampLength2 - rightMasses.length * (massH + 8));
       const d2_raw = 110 + y2 * 40;
       const d2 = Math.max(minDistance2, Math.min(maxDistance2, d2_raw));
 
       // Calculate support structure polygon vertices (Wedge / Table / Ramp frame)
-      let leftTopX: number, leftTopY: number, leftBotX: number;
+      // The ramp top edges are the exact straight tangent lines from the pulley rim.
+      // This makes each block's lower face sit directly on the same surface the rope follows.
+      let leftTopX = leftTangentX, leftTopY = leftTangentY, leftBotX: number;
       if (inclineAngle === 0) {
-        leftTopX = apexX;
-        leftTopY = apexY;
-        leftBotX = apexX - 350;
+        leftBotX = leftTopX - 350;
       } else if (inclineAngle === 90) {
-        leftTopX = leftTangentX;
-        leftTopY = apexY;
-        leftBotX = leftTangentX;
+        leftBotX = leftTopX;
       } else {
-        leftTopX = apexX;
-        leftTopY = apexY;
-        leftBotX = apexX - (groundY - apexY) / Math.tan(rad1);
+        leftBotX = leftTopX - (groundY - leftTopY) / Math.tan(rad1);
       }
 
-      let rightTopX: number, rightTopY: number, rightBotX: number;
+      let rightTopX = rightTangentX, rightTopY = rightTangentY, rightBotX: number;
       if (inclineAngle2 === 0) {
-        rightTopX = apexX;
-        rightTopY = apexY;
-        rightBotX = apexX + 350;
+        rightBotX = rightTopX + 350;
       } else if (inclineAngle2 === 90) {
-        rightTopX = rightTangentX;
-        rightTopY = apexY;
-        rightBotX = rightTangentX;
+        rightBotX = rightTopX;
       } else {
-        rightTopX = apexX;
-        rightTopY = apexY;
-        rightBotX = apexX + (groundY - apexY) / Math.tan(rad2);
+        rightBotX = rightTopX + (groundY - rightTopY) / Math.tan(rad2);
       }
 
       const isAtwood = inclineAngle === 90 && inclineAngle2 === 90;
