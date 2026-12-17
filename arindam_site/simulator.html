@@ -159,29 +159,35 @@ function drawPlatform(){
  tag('Rigid tilting track · '+val('angle1')+'° · two independent ropes',550,65);
 }
 function drawTackle(){
- const total=wheels(),pairs=total/2,R=29,topY=150,MA=total,lowerY=390-clamp(S.q*38/MA,-75,75),pitch=Math.min(112,650/Math.max(1,pairs));
- const xs=Array.from({length:pairs},(_,i)=>550-(pairs-1)*pitch/2+i*pitch),fx=xs,mx=xs;
- // Draw rigid upper and moving lower blocks before the rope so the rope sits visibly in the sheave grooves.
+ const total=wheels(),pairs=total/2,R=29,topY=150;
+ const lowerY=390-clamp(S.q*38/total,-75,75);
+ const pitch=Math.min(112,650/Math.max(1,pairs));
+ const xs=Array.from({length:pairs},(_,i)=>550-(pairs-1)*pitch/2+i*pitch);
+ const fx=xs,mx=xs;
+ // Fixed and moving blocks are rigid; the lower block carries the load.
  line([[fx[0]-R-18,topY-R-22],[fx[pairs-1]+R+18,topY-R-22]],'#718fa1',9);
  line([[mx[0]-R-18,lowerY+R+22],[mx[pairs-1]+R+18,lowerY+R+22]],'#718fa1',9);
- for(let i=0;i<pairs;i++){wheel(fx[i],topY,R,-S.rot);wheel(mx[i],lowerY,R,-S.rot)}
- const rope=pts=>line(pts,'#f7d75c',2.2);
- // Continuous reeving: dead end on the upper block, alternately under a moving sheave
- // and over a fixed sheave. Every straight run meets its sheave at a cardinal tangent.
+ for(let i=0;i<pairs;i++){wheel(fx[i],topY,R,S.rot);wheel(mx[i],lowerY,R,-S.rot)}
+ const rope=pts=>line(pts,'#f7d75c',2.1);
+ // Rope is reeved alternately: down around each moving sheave, up over
+ // each fixed sheave, with continuous straight runs between the tangent points.
  rope([[fx[0]-R,topY],[mx[0]-R,lowerY]]);
  for(let i=0;i<pairs;i++){
   const x=mx[i];
-  ctx.beginPath();ctx.arc(x,lowerY,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.2;ctx.stroke();
+  // Moving sheave: rope wraps underneath the lower block.
+  ctx.beginPath();ctx.arc(x,lowerY,R,Math.PI,0,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.1;ctx.stroke();
   rope([[x+R,lowerY],[fx[i]+R,topY]]);
-  ctx.beginPath();ctx.arc(fx[i],topY,R,0,Math.PI,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.2;ctx.stroke();
+  // Fixed sheave: rope wraps over the upper block.
+  ctx.beginPath();ctx.arc(fx[i],topY,R,0,Math.PI,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.1;ctx.stroke();
   if(i+1<pairs)rope([[fx[i]-R,topY],[mx[i+1]-R,lowerY]]);
  }
  const effortX=fx[pairs-1]-R;
- rope([[effortX,topY],[effortX,topY+232]]);
+ const effortY=topY+258+clamp(S.q*38,-75,75);
+ rope([[effortX,topY],[effortX,effortY-26]]);
  block(550,lowerY+R+72,94,62,'LOAD','#efa34b');
- block(effortX,topY+258,58,52,'m₁',S.color);
+ block(effortX,effortY,58,52,'m₁',S.color);
  tag(total+' sheaves · '+pairs+' fixed + '+pairs+' moving',550,565);
- tag('Ideal mechanical advantage: '+MA+' : 1',550,602);
+ tag('Ideal mechanical advantage: '+total+' : 1',550,602);
 }
 function draw(){
  const c=ctx;c.clearRect(0,0,1100,680);
