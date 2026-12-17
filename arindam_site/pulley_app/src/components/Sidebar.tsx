@@ -31,34 +31,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const leftMasses = params.leftMasses || [params.m1];
   const rightMasses = params.rightMasses || [params.m2];
 
-  const addLeftMass = () => {
-    if (leftMasses.length < 3) {
-      const updated = [...leftMasses, 2.0];
-      onChangeParams({ leftMasses: updated, m1: updated[0] });
-    }
-  };
-
-  const removeLeftMass = () => {
-    if (leftMasses.length > 1) {
-      const updated = leftMasses.slice(0, leftMasses.length - 1);
-      onChangeParams({ leftMasses: updated, m1: updated[0] });
-    }
-  };
-
-  const addRightMass = () => {
-    if (rightMasses.length < 3) {
-      const updated = [...rightMasses, 2.0];
-      onChangeParams({ rightMasses: updated, m2: updated[0] });
-    }
-  };
-
-  const removeRightMass = () => {
-    if (rightMasses.length > 1) {
-      const updated = rightMasses.slice(0, rightMasses.length - 1);
-      onChangeParams({ rightMasses: updated, m2: updated[0] });
-    }
-  };
-
   const isThreeMass = state.mode === 'table_2pulley';
   const hasSurfaceFriction = state.mode === 'table_2pulley';
 
@@ -69,8 +41,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Active simulation overview */}
       <div className={`rounded-xl border p-3 ${isLight ? 'bg-sky-50 border-sky-200' : 'bg-sky-500/10 border-sky-400/20'}`}>
         <div className={`text-[10px] uppercase tracking-[0.18em] font-extrabold ${isLight ? 'text-sky-700' : 'text-sky-300'}`}>Active simulation</div>
-        <div className={`mt-1 text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Three-mass tilting track</div>
-        <div className={`mt-1 text-[11px] leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>One adjustable incline block connected to two hanging masses.</div>
+        <div className={`mt-1 text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Tilting-track system</div>
+        <div className={`mt-1 text-[11px] leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>One track mass connected to two hanging masses.</div>
         <div className={`mt-2 inline-flex rounded-full px-2 py-1 text-[9px] font-mono font-bold ${isLight ? 'bg-white text-sky-700' : 'bg-slate-950/60 text-cyan-300'}`}>MECHANICAL ADVANTAGE {state.mechanicalAdvantage}:1</div>
       </div>
 
@@ -85,98 +57,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span className={`text-[9px] font-mono ${isLight ? 'text-[#059669]' : 'text-[#00FF8C]'}`}>LIVE ENGINE</span>
         </h3>
 
-        {/* Left Side Mass Controls */}
-        <div className="space-y-1.5 p-2 rounded-lg border border-[#0284C7]/20 bg-[#0284C7]/5">
-          <div className="flex items-center justify-between">
-            <span className={`text-[11px] font-bold ${isLight ? 'text-[#0284C7]' : 'text-[#38BDF8]'}`}>
-              Left Mass Stack ({leftMasses.length})
-            </span>
-            <div className="flex gap-1">
-              <button
-                onClick={addLeftMass}
-                disabled={leftMasses.length >= 3}
-                className="px-1.5 py-0.5 text-[10px] font-bold bg-[#0284C7] text-white rounded hover:bg-[#0369A1] disabled:opacity-40"
-              >
-                + Add
-              </button>
-              <button
-                onClick={removeLeftMass}
-                disabled={leftMasses.length <= 1}
-                className="px-1.5 py-0.5 text-[10px] font-bold bg-slate-500 text-white rounded hover:bg-slate-600 disabled:opacity-40"
-              >
-                - Remove
-              </button>
-            </div>
+        {/* Single left-side mass control */}
+        <div className="space-y-1.5 p-3 rounded-xl border border-[#8B9CFF]/25 bg-[#8B9CFF]/[0.06]">
+          <div className="flex justify-between items-center text-[11px]">
+            <span className={`font-bold ${isLight ? 'text-[#4656B6]' : 'text-[#B8C2FF]'}`}>Left hanging mass (m₁)</span>
+            <span className="font-mono font-bold text-[#8B9CFF]">{params.m1.toFixed(1)} kg</span>
           </div>
-          {leftMasses.map((mVal, idx) => (
-            <div key={`left-mass-${idx}`} className="space-y-0.5">
-              <div className="flex justify-between items-center text-[10px]">
-                <span className="font-semibold text-slate-600 dark:text-slate-300">m<sub>L{idx + 1}</sub></span>
-                <span className="font-mono font-bold text-[#0284C7]">{mVal.toFixed(1)} kg</span>
-              </div>
-              <input
-                type="range"
-                min="0.5"
-                max="40"
-                step="0.5"
-                value={mVal}
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value);
-                  const updated = [...leftMasses];
-                  updated[idx] = val;
-                  onChangeParams({ leftMasses: updated, m1: updated[0] });
-                }}
-                className="w-full accent-[#0284C7] h-1"
-              />
-            </div>
-          ))}
+          <input type="range" min="0.5" max="40" step="0.5" value={params.m1}
+            onChange={(e) => onChangeParams({ m1: parseFloat(e.target.value), leftMasses: [parseFloat(e.target.value)] })}
+            className="w-full accent-[#8B9CFF]" />
         </div>
 
-        {/* Right Side Mass Controls */}
-        <div className="space-y-1.5 p-2 rounded-lg border border-[#E11D48]/20 bg-[#E11D48]/5">
-          <div className="flex items-center justify-between">
-            <span className={`text-[11px] font-bold ${isLight ? 'text-[#E11D48]' : 'text-[#FB7185]'}`}>
-              Right Mass Stack ({rightMasses.length})
-            </span>
-            <div className="flex gap-1">
-              <button
-                onClick={addRightMass}
-                disabled={rightMasses.length >= 3}
-                className="px-1.5 py-0.5 text-[10px] font-bold bg-[#E11D48] text-white rounded hover:bg-[#BE123C] disabled:opacity-40"
-              >
-                + Add
-              </button>
-              <button
-                onClick={removeRightMass}
-                disabled={rightMasses.length <= 1}
-                className="px-1.5 py-0.5 text-[10px] font-bold bg-slate-500 text-white rounded hover:bg-slate-600 disabled:opacity-40"
-              >
-                - Remove
-              </button>
-            </div>
+        {/* Single right-side mass control */}
+        <div className="space-y-1.5 p-3 rounded-xl border border-[#D78BA7]/25 bg-[#D78BA7]/[0.06]">
+          <div className="flex justify-between items-center text-[11px]">
+            <span className={`font-bold ${isLight ? 'text-[#A34D70]' : 'text-[#E8A8C1]'}`}>Right hanging mass (m₂)</span>
+            <span className="font-mono font-bold text-[#D78BA7]">{params.m2.toFixed(1)} kg</span>
           </div>
-          {rightMasses.map((mVal, idx) => (
-            <div key={`right-mass-${idx}`} className="space-y-0.5">
-              <div className="flex justify-between items-center text-[10px]">
-                <span className="font-semibold text-slate-600 dark:text-slate-300">m<sub>R{idx + 1}</sub></span>
-                <span className="font-mono font-bold text-[#E11D48]">{mVal.toFixed(1)} kg</span>
-              </div>
-              <input
-                type="range"
-                min="0.5"
-                max="40"
-                step="0.5"
-                value={mVal}
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value);
-                  const updated = [...rightMasses];
-                  updated[idx] = val;
-                  onChangeParams({ rightMasses: updated, m2: updated[0] });
-                }}
-                className="w-full accent-[#E11D48] h-1"
-              />
-            </div>
-          ))}
+          <input type="range" min="0.5" max="40" step="0.5" value={params.m2}
+            onChange={(e) => onChangeParams({ m2: parseFloat(e.target.value), rightMasses: [parseFloat(e.target.value)] })}
+            className="w-full accent-[#D78BA7]" />
         </div>
 
         {/* Mass 3 Slider (If 3-mass system) */}
