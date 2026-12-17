@@ -537,6 +537,10 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
 
       const isAtwood = inclineAngle === 90 && inclineAngle2 === 90;
 
+      // Draw the pulley first so the ramp face can overlap its lower half.
+      // This seats the wheel into the apex instead of making it appear perched above it.
+      drawPulleyWheel(ctx, apexX, pulleyCenterY, R, (y1 * pxlPerMeter) / R);
+
       if (isAtwood) {
         // Case A: Ideal Atwood Setup (θ1 = 90° AND θ2 = 90°)
         // DO NOT draw any blue triangular wedge underneath the pulley.
@@ -658,8 +662,11 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
         );
       }
 
-      // Apex Pulley Wheel & Tension Law Label
-      drawPulleyWheel(ctx, apexX, pulleyCenterY, R, (y1 * pxlPerMeter) / R, 'Apex Pulley');
+      // Apex Pulley label and tension law (wheel is already partially masked by the ramp).
+      ctx.fillStyle = isLight ? '#475569' : '#A9B2BC';
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Apex Pulley', apexX, pulleyCenterY - R - 6);
       const pulleyBadgeText = params.mPulley === 0
         ? `Law: T₁ = T₂ = T (${state.t1.toFixed(0)}N)`
         : `T₁ = ${state.t1.toFixed(0)}N, T₂ = ${state.t2.toFixed(0)}N`;
