@@ -53,7 +53,7 @@ select,button{font:inherit;color:var(--ink);background:#193b52;border:1px solid 
 <script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
-const S={mode:'incline',q:0,v:0,t:0,run:false,last:0,raf:0,color:'#f2a541',audio:null,next:0};
+const S={mode:'incline',q:0,v:0,t:0,run:false,last:0,raf:0,color:'#f2a541',audio:null,osc:null,oscGain:null,next:0};
 const val=id=>+$(id).value, g=()=>val('gravity'), mu=()=>$('friction').checked?val('mu'):0, wheels=()=>val('wheels');
 const fmt=n=>Math.abs(n)<.005?'0.00':n.toFixed(2), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function setMode(){S.mode=$('mode').value;S.q=0;S.v=0;S.t=0;S.run=false;cancelAnimationFrame(S.raf);stopSound();
@@ -65,7 +65,7 @@ function setMode(){S.mode=$('mode').value;S.q=0;S.v=0;S.t=0;S.run=false;cancelAn
  $('m1Label').textContent=S.mode==='block'?'Left hanging mass m₁':S.mode==='tackle'?'Effort-side mass m₁':'Left mass m₁';
  $('m2Label').textContent=S.mode==='block'?'Platform block m₂':S.mode==='tackle'?'Load mass m₂':'Right mass m₂';
  $('modeTag').textContent=S.mode==='incline'?'Incline system':S.mode==='block'?'Three-body platform':'Block & tackle';
- $('physicsText').innerHTML=S.mode==='incline'?'<div class="formula">a = (m₁g sinθ₁ − m₂g sinθ₂ − Fᶠ) / (m₁ + m₂)</div><p class="note">Two blocks share one continuous rope over one fixed pulley. Friction opposes the impending motion on both ramps.</p>':S.mode==='block'?'<div class="formula">a = (m₃g − m₁g − m₂g sinα − Fᶠ) / (m₁ + m₂ + m₃)</div><p class="note">Two independent ropes connect the platform block to the left and right hanging masses. Positive motion is to the right. Platform friction opposes motion.</p>':'<div class="formula">Mechanical advantage ≈ number of supporting rope parts</div><p class="note">An ideal block-and-tackle approximation: the load is supported by multiple rope parts. More wheels increase mechanical advantage. With friction enabled, wheel-bearing losses reduce system efficiency.</p>';
+ $('physicsText').innerHTML=S.mode==='incline'?'<div class="formula">a = (m₁g sinθ₁ − m₂g sinθ₂ − fₖ) / (m₁ + m₂)</div><p class="note">Two blocks share one continuous rope over one fixed pulley. Friction opposes the impending motion on both ramps.</p>':S.mode==='block'?'<div class="formula">a = ((m₃ − m₁)g − m₂g sinα − fₖ) / (m₁ + m₂ + m₃)</div><p class="note">Two independent ropes connect the platform block to the left and right hanging masses. Positive motion is to the right. Platform friction opposes motion.</p>':'<div class="formula">Mechanical advantage ≈ number of supporting rope parts</div><p class="note">An ideal block-and-tackle approximation: the load is supported by multiple rope parts. More wheels increase mechanical advantage. With friction enabled, wheel-bearing losses reduce system efficiency.</p>';
  reset();updateLabels();
 }
 function updateLabels(){
@@ -74,22 +74,28 @@ function updateLabels(){
  $('gravityV').textContent=g().toFixed(2)+' m/s²';$('speedV').textContent=val('speed').toFixed(1)+'×';$('muV').textContent=val('mu').toFixed(2);
 }
 function physics(){
- const G=g(),fr=mu(),m1=val('m1'),m2=val('m2'),m3=val('m3');let a=0,T=0,drive=0,description='';
+ const G=g(),fr=mu(),m1=val('m1'),m2=val('m2'),m3=val('m3');let a=0,T=0,drive=0,description='',normal=0,effMass=0;
  if(S.mode==='incline'){
   const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180;
-  drive=m1*G*Math.sin(A)-m2*G*Math.sin(B);const maxF=fr*G*(m1*Math.cos(A)+m2*Math.cos(B));
-  a=Math.abs(drive)<=maxF?.0:(drive-Math.sign(drive)*maxF)/(m1+m2);T=Math.max(0,m1*(G*Math.sin(A)-a));
-  description=Math.abs(a)<.005?'Static balance / friction holds':a>0?'Left block descends; right block rises':'Right block descends; left block rises';
+  drive=m1*G*Math.sin(A)-m2*G*Math.sin(B);normal=G*(m1*Math.cos(A)+m2*Math.cos(B));effMass=m1+m2;
+  const resist=fr*normal,drag=Math.abs(S.v)>.002?Math.sign(S.v)*resist:Math.abs(drive)<=resist?drive:Math.sign(drive)*resist;
+  a=(drive-drag)/effMass;T=Math.max(0,m1*(G*Math.sin(A)-a));
+  description=Math.abs(a)<.005?'Static friction holds both blocks':a>0?'Left block moves down · right block moves up':'Right block moves down · left block moves up';
  }else if(S.mode==='block'){
-  const A=val('angle1')*Math.PI/180;drive=m3*G-m1*G-m2*G*Math.sin(A);
-  const maxF=fr*m2*G*Math.cos(A);a=Math.abs(drive)<=maxF?.0:(drive-Math.sign(drive)*maxF)/(m1+m2+m3);
-  T=Math.max(0,m1*G+m1*a);description=Math.abs(a)<.005?'Friction holds the platform block':a>0?'Block moves right · right mass descends':'Block moves left · left mass descends';
+  const A=val('angle1')*Math.PI/180;
+  drive=(m3-m1)*G-m2*G*Math.sin(A);normal=m2*G*Math.cos(A);effMass=m1+m2+m3;
+  const resist=fr*normal,drag=Math.abs(S.v)>.002?Math.sign(S.v)*resist:Math.abs(drive)<=resist?drive:Math.sign(drive)*resist;
+  a=(drive-drag)/effMass;
+  const TL=Math.max(0,m1*(G+a)),TR=Math.max(0,m3*(G-a));T=(TL+TR)/2;
+  description=Math.abs(a)<.005?'Static friction holds the centre block':a>0?'Centre block moves right · right mass descends':'Centre block moves left · left mass descends';
  }else{
-  const n=wheels(),MA=Math.max(1,n),efficiency=1-.22*fr;drive=m1*G-m2*G/(MA*efficiency);
-  a=drive/(m1+m2/(MA*MA));T=Math.max(0,m2*G/(MA*efficiency));
-  description=Math.abs(a)<.005?'Balanced effort and load':a>0?'Effort mass descends · load rises':'Load descends · effort mass rises';
+  const n=wheels(),movable=Math.max(1,Math.floor(n/2)),MA=2*movable;
+  drive=m1*G-m2*G/MA;effMass=m1+m2/(MA*MA);
+  const bearingDrag=fr*.035*n*m2*G/MA,resist=bearingDrag,drag=Math.abs(S.v)>.002?Math.sign(S.v)*resist:Math.abs(drive)<=resist?drive:Math.sign(drive)*resist;
+  a=(drive-drag)/effMass;T=Math.max(0,m1*(G-a));
+  description=Math.abs(a)<.005?'System is in static balance':a>0?'Effort mass descends · load rises':'Load descends · effort mass rises';
  }
- return {a,T,drive,description,MA:S.mode==='tackle'?wheels():1};
+ return {a,T,drive,description,MA:S.mode==='tackle'?2*Math.max(1,Math.floor(wheels()/2)):1};
 }
 function update(){
  updateLabels();const p=physics();$('accel').textContent=fmt(Math.abs(p.a));$('velocity').textContent=fmt(Math.abs(S.v));$('tension').textContent=fmt(p.T);$('time').textContent=fmt(S.t);
@@ -98,58 +104,74 @@ function update(){
 }
 function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
 function line(points,color='#ffe45c',width=4){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
-function wheel(x,y,r,rot=0){ctx.save();ctx.shadowColor='#6ce8ff';ctx.shadowBlur=14;ctx.fillStyle='#294d62';ctx.strokeStyle='#b8d7e6';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();ctx.save();ctx.translate(x,y);ctx.rotate(rot);for(let i=0;i<8;i++){let a=i*Math.PI/4;line([[Math.cos(a)*7,Math.sin(a)*7],[Math.cos(a)*(r-7),Math.sin(a)*(r-7)]],'#b5d6e4',3)}ctx.fillStyle='#ffe07a';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore()}
+function wheel(x,y,r,rot=0){
+ ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.fillStyle='#263e4d';ctx.strokeStyle='#a9c2cf';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+ ctx.strokeStyle='#526d7d';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,0,r-7,0,Math.PI*2);ctx.stroke();
+ ctx.strokeStyle='#d1e0e8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r-4,0,Math.PI*2);ctx.stroke();
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.strokeStyle='#7894a3';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(Math.cos(a)*9,Math.sin(a)*9);ctx.lineTo(Math.cos(a)*(r-12),Math.sin(a)*(r-12));ctx.stroke()}
+ ctx.fillStyle='#162b38';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#dce8ed';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#9db2bf';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore();
+}
 function block(x,y,w,h,text,col=S.color,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=col;ctx.shadowBlur=13;rounded(-w/2,-h/2,w,h,7,col,'#fff0c9');ctx.shadowBlur=0;ctx.fillStyle='#132333';ctx.font='bold 19px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,0,0);ctx.restore()}
 function tag(text,x,y){ctx.font='bold 15px Segoe UI';ctx.textAlign='center';ctx.fillStyle='#d8eaf5';ctx.fillText(text,x,y)}
 function drawIncline(){
- const a=val('angle1')*Math.PI/180,b=val('angle2')*Math.PI/180,cx=550,cy=145,R=38,L=440,travel=clamp(S.q*42,-90,90);
- const lt=[cx-R*Math.sin(a),cy-R*Math.cos(a)],rt=[cx+R*Math.sin(b),cy-R*Math.cos(b)];
- const le=[lt[0]-L*Math.cos(a),lt[1]+L*Math.sin(a)],re=[rt[0]+L*Math.cos(b),rt[1]+L*Math.sin(b)];
- // Touching ramps share the central valley line: no open gap under the blocks.
- ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(lt[0],lt[1]);ctx.lineTo(le[0],le[1]);ctx.lineTo(le[0],610);ctx.lineTo(lt[0],610);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(rt[0],rt[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],610);ctx.lineTo(rt[0],610);ctx.closePath();ctx.fill();
- line([lt,le],'#a5dced',10);line([rt,re],'#a5dced',10);
- const d1=clamp(210+travel,85,350),d2=clamp(210-travel,85,350),h=25;
- const x1=lt[0]-d1*Math.cos(a),y1=lt[1]+d1*Math.sin(a),x2=rt[0]+d2*Math.cos(b),y2=rt[1]+d2*Math.sin(b);
- const attach1=[x1+Math.cos(a)*h,y1-Math.sin(a)*h],attach2=[x2-Math.cos(b)*h,y2-Math.sin(b)*h];
- const p1=Math.atan2(lt[1]-cy,lt[0]-cx),p2=Math.atan2(rt[1]-cy,rt[0]-cx);
- line([attach1,lt],'#ffe45c',4);ctx.beginPath();ctx.arc(cx,cy,R,p1,p2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=4;ctx.stroke();line([rt,attach2],'#ffe45c',4);
- wheel(cx,cy,R,-S.q*1.2);block(x1,y1,55,50,'m₁',S.color,-a);block(x2,y2,55,50,'m₂','#9c8be9',b);
- tag('θ₁ '+val('angle1')+'°',le[0]+75,580);tag('θ₂ '+val('angle2')+'°',re[0]-75,580);tag('One continuous rope · one fixed wheel',550,65);
+ const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=178,R=42,travel=clamp(S.q*34,-120,120);
+ const tL=[cx-R*.72,cy+R*.69],tR=[cx+R*.72,cy+R*.69];
+ const len=470,le=[tL[0]-len*Math.cos(A),tL[1]+len*Math.sin(A)],re=[tR[0]+len*Math.cos(B),tR[1]+len*Math.sin(B)];
+ ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(tL[0],tL[1]);ctx.lineTo(le[0],le[1]);ctx.lineTo(le[0],625);ctx.lineTo(tL[0],625);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(tR[0],tR[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],625);ctx.lineTo(tR[0],625);ctx.closePath();ctx.fill();
+ line([tL,le],'#a5dced',9);line([tR,re],'#a5dced',9);
+ const d1=clamp(220+travel,100,355),d2=clamp(220-travel,100,355),w=58,h=50;
+ const p1=[tL[0]-d1*Math.cos(A),tL[1]+d1*Math.sin(A)],p2=[tR[0]+d2*Math.cos(B),tR[1]+d2*Math.sin(B)];
+ const a1=[p1[0]+Math.cos(A)*w*.43,p1[1]-Math.sin(A)*w*.43],a2=[p2[0]-Math.cos(B)*w*.43,p2[1]-Math.sin(B)*w*.43];
+ line([a1,tL],'#ffe45c',2.4);line([tL,tR],'#ffe45c',2.4);
+ ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*.75,Math.PI*.25,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.4;ctx.stroke();
+ line([tR,a2],'#ffe45c',2.4);
+ wheel(cx,cy,R,-S.q/R);block(p1[0],p1[1],w,h,'m₁',S.color,-A);block(p2[0],p2[1],w,h,'m₂','#9c8be9',B);
+ tag('θ₁ '+val('angle1')+'°',le[0]+80,590);tag('θ₂ '+val('angle2')+'°',re[0]-80,590);tag('One taut rope · grooved sheave',550,70);
 }
 function drawPlatform(){
- const alpha=val('angle1')*Math.PI/180,baseX=550,baseY=360,L=430,shift=clamp(S.q*35,-85,85),leftX=baseX-L/2,rightX=baseX+L/2;
- const ux=Math.cos(alpha),uy=-Math.sin(alpha),cx=baseX+shift,cy=baseY-shift*Math.tan(alpha);
- // Elevated tilting surface, with independent rope runs and two end pulleys.
- line([[leftX,baseY+L*.22],[leftX,baseY+L*.22+80],[rightX,baseY+L*.22+80]],'#506f82',7);
- const pL=[leftX,cy-uy*18],pR=[rightX,cy-uy*18];
- line([[leftX,cy],[rightX,cy]],'#9bd9ed',14);
- wheel(leftX,cy-42,32,-S.q);wheel(rightX,cy-42,32,S.q);
- const blockY=cy-31;block(cx,blockY,72,56,'m₂','#a99af0',-alpha);
- // Rope endpoints attach to opposite sides of the platform block, pass over the wheels, then descend.
- const lAttach=[cx-36*ux,blockY+36*uy],rAttach=[cx+36*ux,blockY-36*uy];
- ctx.strokeStyle='#ffe45c';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lAttach[0],lAttach[1]);ctx.lineTo(leftX+24,cy-62);ctx.arc(leftX,cy-42,32,-.67,2.35,false);ctx.lineTo(leftX,cy+80);ctx.stroke();ctx.beginPath();ctx.moveTo(rAttach[0],rAttach[1]);ctx.lineTo(rightX-24,cy-62);ctx.arc(rightX,cy-42,32,-2.47,-.47,false);ctx.lineTo(rightX,cy+80);ctx.stroke();
- const hangY=cy+80+clamp(S.q*26,-55,55);
- block(leftX,hangY+30,54,48,'m₁',S.color);block(rightX,hangY+30,54,48,'m₃','#62c6e8');
- tag('Tilting surface · '+val('angle1')+'°',550,120);tag('Independent left + right ropes',550,620);
+ const alpha=val('angle1')*Math.PI/180,L=560,leftX=270,rightX=830,baseY=360,ux=Math.cos(alpha),uy=-Math.sin(alpha),downX=Math.sin(alpha),downY=Math.cos(alpha),shift=clamp(S.q*28,-95,95);
+ const surfaceY=x=>baseY-(x-550)*Math.tan(alpha);
+ const yL=surfaceY(leftX),yR=surfaceY(rightX),R=34;
+ line([[leftX,yL],[rightX,yR]],'#9bd9ed',11);
+ line([[leftX,yL],[leftX,yL+110],[rightX,yR+110],[rightX,yR]],'#45677c',5);
+ const cL=[leftX,yL-R-3],cR=[rightX,yR-R-3];wheel(cL[0],cL[1],R,-S.q/R);wheel(cR[0],cR[1],R,S.q/R);
+ const bx=550+shift*ux,by=baseY+shift*uy,blockW=76,blockH=58;
+ const center=[bx+downX*blockH/2,by+downY*blockH/2];
+ const leftAttach=[center[0]-ux*blockW/2-downX*blockH/2,center[1]-uy*blockW/2-downY*blockH/2];
+ const rightAttach=[center[0]+ux*blockW/2-downX*blockH/2,center[1]+uy*blockW/2-downY*blockH/2];
+ const tangent=(P,C,r,target)=>{const dx=P[0]-C[0],dy=P[1]-C[1],d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(r/d,-1,1));const a=phi+(Math.abs(phi+off-target)<Math.abs(phi-off-target)?off:-off);return [C[0]+r*Math.cos(a),C[1]+r*Math.sin(a),a]};
+ const tl=tangent(leftAttach,cL,R,.65),tr=tangent(rightAttach,cR,R,2.49);
+ line([leftAttach,[tl[0],tl[1]]],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cL[0],cL[1],R,tl[2],Math.PI/2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([[cL[0],cL[1]+R],[cL[0],yL+175-shift]],'#ffe45c',2.3);
+ line([rightAttach,[tr[0],tr[1]]],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cR[0],cR[1],R,tr[2],Math.PI/2,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([[cR[0],cR[1]+R],[cR[0],yR+175+shift]],'#ffe45c',2.3);
+ block(center[0],center[1],blockW,blockH,'m₂','#a99af0',-alpha);
+ block(leftX,yL+175-shift+26,55,50,'m₁',S.color);block(rightX,yR+175+shift+26,55,50,'m₃','#62c6e8');
+ tag('Fixed tilting track · '+val('angle1')+'°',550,105);tag('Two separate ropes · opposite hanging motion',550,625);
 }
 function drawTackle(){
- const n=wheels(),x=500,top=95,R=35,gap=66,shift=clamp(S.q*18,-65,65);
- // Upper row are fixed wheels; lower row are moving wheels carried by the load block.
- const fixed=Math.ceil(n/2),moving=Math.floor(n/2);
- for(let i=0;i<fixed;i++)wheel(x+(i-(fixed-1)/2)*92,top,R,S.q*1.6);
- const lowerY=top+155+shift;
- for(let i=0;i<moving;i++)wheel(x+(i-(moving-1)/2)*92,lowerY,R,-S.q*1.6);
- if(moving===0){wheel(x,top+150,R,S.q*1.6)}
- // A readable alternating reeving path: each rope part wraps the rim of the next wheel.
- const startX=x-fixed*46-46,points=[[startX,top-3]];
- let currentY=top-3;
- for(let i=0;i<n;i++){const xx=x+((i%2===0)?-1:1)*(Math.floor(i/2)+.5)*70;const yy=i%2===0?lowerY:top;points.push([xx,yy]);}
- points.push([x+fixed*46+65,top+240+shift*.5]);line(points,'#ffe45c',4);
- const loadY=top+285+shift;block(x,loadY,95,65,'LOAD','#efa34b');
- // Free-end effort mass counterbalances the supported load.
- line([[startX,top-3],[startX,top+230-shift*.45]],'#ffe45c',4);block(startX,top+260-shift*.45,58,50,'m₁',S.color);
- tag(n+' wheels · '+Math.max(1,n)+' supporting rope part(s)',550,570);tag('Mechanical advantage ≈ '+Math.max(1,n),550,610);
+ const n=wheels(),moving=Math.max(1,Math.floor(n/2)),fixed=Math.max(1,Math.ceil(n/2)),R=31,top=145,lower=365+clamp(S.q*18,-65,65)/Math.max(1,2*moving),pitch=105;
+ const start=550-((moving-1)*pitch)/2,moveX=Array.from({length:moving},(_,i)=>start+i*pitch),fixStart=550-((fixed-1)*pitch)/2,fixX=Array.from({length:fixed},(_,i)=>fixStart+i*pitch);
+ const anchorX=moveX[0]-R,freeX=fixX[fixed-1]+R;
+ // Upper fixed block and lower moving block are distinct rigid assemblies.
+ line([[300,95],[800,95]],'#7898a9',8);line([[moveX[0]-R-12,lower+R+38],[moveX[moving-1]+R+12,lower+R+38]],'#7898a9',8);
+ let prev=[anchorX,top-45];line([prev,[moveX[0]-R,lower]],'#ffe45c',2.3);
+ for(let i=0;i<moving;i++){
+  const mx=moveX[i],left=[mx-R,lower],right=[mx+R,lower];ctx.beginPath();ctx.arc(mx,lower,R,Math.PI,0,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();
+  wheel(mx,lower,R,-S.q/(R*Math.max(1,2*moving)));
+  const fx=fixX[i],fl=[fx-R,top],fr=[fx+R,top];line([right,fl],'#ffe45c',2.3);
+  ctx.beginPath();ctx.arc(fx,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(fx,top,R,S.q/(R*Math.max(1,2*moving)));
+  if(i<moving-1){line([fr,[moveX[i+1]-R,lower]],'#ffe45c',2.3)}
+ }
+ if(fixed>moving){
+  const last=[fixX[fixed-1]-R,top];line([[fixX[moving-1]+R,top],last],'#ffe45c',2.3);
+  ctx.beginPath();ctx.arc(fixX[fixed-1],top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(fixX[fixed-1],top,R,S.q/(R*Math.max(1,2*moving)));
+ }
+ line([[freeX,top],[freeX,top+260+clamp(S.q*1.5,-45,45)]],'#ffe45c',2.3);
+ const loadY=lower+R+90;block(550,loadY+clamp(S.q*18,-65,65)/Math.max(1,2*moving),92,64,'LOAD','#efa34b');
+ block(freeX,top+290+clamp(S.q*1.5,-45,45),58,50,'m₁',S.color);
+ tag(n+' sheaves · '+moving+' moving · '+fixed+' fixed',550,565);tag('Supporting rope parts / ideal MA: '+(2*moving),550,603);
 }
 function draw(){
  const c=ctx;c.clearRect(0,0,1100,680);
@@ -164,10 +186,27 @@ function frame(now){if(!S.run)return;let dt=Math.min((now-S.last)/1000||0,.04);S
  if(Math.abs(S.q)>4.2){S.q=Math.sign(S.q)*4.2;S.v=0;S.run=false;break}}
  update();draw();soundTick();if(S.run)S.raf=requestAnimationFrame(frame);else stopSound();
 }
-function startSound(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(!S.audio)S.audio=new AC();if(S.audio.state==='suspended')S.audio.resume();S.next=0}catch(e){S.audio=null}}
-function clickSound(when,velocity){if(!S.audio)return;const amp=Math.min(.055,.018+velocity*.0015),o=S.audio.createOscillator(),gain=S.audio.createGain(),filter=S.audio.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(1650+Math.min(550,velocity*18),when);o.frequency.exponentialRampToValueAtTime(520,when+.028);filter.type='highpass';filter.frequency.value=380;gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(amp,when+.002);gain.gain.exponentialRampToValueAtTime(.0001,when+.034);o.connect(filter);filter.connect(gain);gain.connect(S.audio.destination);o.start(when);o.stop(when+.04);const tick=S.audio.createOscillator(),tg=S.audio.createGain();tick.type='sine';tick.frequency.setValueAtTime(760,when+.026);tg.gain.setValueAtTime(.0001,when+.026);tg.gain.exponentialRampToValueAtTime(amp*.22,when+.029);tg.gain.exponentialRampToValueAtTime(.0001,when+.052);tick.connect(tg);tg.connect(S.audio.destination);tick.start(when+.026);tick.stop(when+.055)}
-function soundTick(){if(!S.audio||!S.run||Math.abs(S.v)<.015)return;if(S.audio.state==='suspended')S.audio.resume();let now=S.audio.currentTime,spd=Math.abs(S.v),interval=Math.max(.095,Math.min(.42,.34/(.35+spd*.65)));if(!S.next||S.next<now-.12)S.next=now;if(now>=S.next){clickSound(now,spd);S.next=now+interval}}
-function stopSound(){S.next=0}
+function startSound(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ try{if(!S.audio)S.audio=new AC();if(S.audio.state==='suspended')S.audio.resume();S.next=0;
+ if(S.osc){try{S.osc.stop()}catch(e){}}
+ S.osc=S.audio.createOscillator();S.oscGain=S.audio.createGain();S.osc.type='sawtooth';S.osc.frequency.value=38;S.oscGain.gain.value=.0001;S.osc.connect(S.oscGain);S.oscGain.connect(S.audio.destination);S.osc.start();
+ }catch(e){S.audio=null}
+}
+function clickSound(when,velocity){
+ if(!S.audio)return;const amp=Math.min(.045,.012+velocity*.0012);
+ const make=(freq,dur,gain,type)=>{const o=S.audio.createOscillator(),g=S.audio.createGain(),f=S.audio.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(freq,when);o.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.34),when+dur);f.type='bandpass';f.frequency.value=1200;f.Q.value=.8;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(gain,when+.002);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(f);f.connect(g);g.connect(S.audio.destination);o.start(when);o.stop(when+dur)};
+ make(1850,.026,amp,'square');make(730,.045,amp*.32,'triangle');
+}
+function soundTick(){
+ if(!S.audio||!S.run)return;const speed=Math.abs(S.v);if(S.audio.state==='suspended')S.audio.resume();
+ if(S.osc&&S.oscGain){S.osc.frequency.setTargetAtTime(34+speed*5,S.audio.currentTime,.04);S.oscGain.gain.setTargetAtTime(speed>.015?.008+Math.min(.012,speed*.0008):.0001,S.audio.currentTime,.035)}
+ if(speed<.015)return;const now=S.audio.currentTime,MA=S.mode==='tackle'?Math.max(1,2*Math.floor(wheels()/2)):1,rotRate=speed/(S.mode==='tackle'?34/MA:34),interval=Math.max(.075,Math.min(.34,(Math.PI*2/Math.max(.1,rotRate))/10));
+ if(!S.next||S.next<now-.12)S.next=now;if(now>=S.next){clickSound(now,speed);S.next=now+interval}
+}
+function stopSound(){
+ S.next=0;if(S.audio&&S.oscGain){try{S.oscGain.gain.setTargetAtTime(.0001,S.audio.currentTime,.025)}catch(e){}}
+}
 $('play').onclick=()=>{if(S.run)return;S.run=true;S.last=0;startSound();update();S.raf=requestAnimationFrame(frame)};
 $('pause').onclick=()=>{S.run=false;cancelAnimationFrame(S.raf);stopSound();update()};
 $('reset').onclick=reset;$('mode').onchange=setMode;
