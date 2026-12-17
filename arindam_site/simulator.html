@@ -1,246 +1,181 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a1724">
-<title>Arindam E-Labs</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081522"><title>Arindam E-Labs · Pulley Lab</title>
 <style>
-:root{color-scheme:dark;--bg:#091522;--panel:#102538;--border:#35566d;--cyan:#42d8ff;--muted:#c0d2df;--text:#f5f9ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a3b52,#07131f 72%);color:var(--text);font:18px/1.6 "Aptos","Segoe UI",Arial,sans-serif;font-weight:550;text-rendering:optimizeLegibility}
-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#19bde8,#17639b);box-shadow:0 5px 16px #0aa6d455;color:white;font-size:25px;font-weight:900;letter-spacing:-2px;border:1px solid #72e4ff}h1{font-size:25px;margin:0;font-weight:800;letter-spacing:.35px;color:#ffffff;text-shadow:0 2px 12px #48cfff44}header p{margin:4px 0 0;color:var(--muted);font-size:15px}
-main{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px, .9fr);gap:16px}
-.panel{background:linear-gradient(145deg,rgba(19,44,64,.97),rgba(11,28,43,.97));border:1px solid var(--border);border-radius:15px;padding:15px;box-shadow:0 10px 30px #0003}
-.stage{grid-column:1;grid-row:1;padding:8px}.side{grid-column:2;grid-row:1 / span 3;display:flex;flex-direction:column;gap:14px}
-canvas{display:block;width:100%;height:auto;border-radius:10px;background:#081723}
-.controls{display:grid;gap:17px}.control{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center}.control label{font-weight:750;font-size:17px;color:#ffffff}.control output{font-size:17px;font-weight:800;color:#8ce7ff;font-variant-numeric:tabular-nums}.control input{grid-column:1/-1;width:100%;accent-color:var(--cyan)}
-.palette{grid-column:1/-1;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:4px 0 2px}
-.palette .swatch{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #d9e9f5;background:var(--swatch);box-shadow:0 2px 7px #0006;position:relative;transition:transform .15s,border-color .15s,box-shadow .15s}
-.palette .swatch:hover{transform:translateY(-2px) scale(1.08);border-color:#fff;box-shadow:0 0 0 3px #55dfff33,0 4px 10px #0006}
-.palette .swatch[aria-pressed="true"]{outline:2px solid #5bdfff;outline-offset:3px}
-.palette .custom-color{width:30px;height:30px;padding:2px;border-radius:50%;border:1px solid #7695a9;background:#152d40;overflow:hidden;cursor:pointer}
-.palette .custom-color input{width:100%;height:100%;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
-.palette .custom-color input::-webkit-color-swatch-wrapper{padding:0}.palette .custom-color input::-webkit-color-swatch{border:2px solid #e5f3fb;border-radius:50%}.palette .custom-color input::-moz-color-swatch{border:2px solid #e5f3fb;border-radius:50%}
-.control:has(.palette){gap:7px 12px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button,select{font:inherit;color:var(--text);background:#183950;border:1px solid #3b6078;border-radius:9px;padding:9px 13px;cursor:pointer}button:hover{background:#22516c}button.primary{background:#078fc9;border-color:#19b9f0;font-weight:700}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #5bd7ff;outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:12px;border-radius:10px;background:#0a1c2b;border:1px solid #244357}.metric small{display:block;color:#d4e4ef;font-size:14px;font-weight:650}.metric strong{font-size:26px;font-weight:800;color:#f5fbff;font-variant-numeric:tabular-nums}.note{color:#d0e0eb;font-size:15px;font-weight:550}.formula{background:#0a1c2b;padding:12px;border-radius:9px;text-align:center;margin:8px 0;font-size:19px}.presets{display:flex;flex-wrap:wrap;gap:7px}.status{font-size:14px;padding:6px 10px;border-radius:20px;background:#17374b;color:#9be8ff}
-h2{font-size:19px;margin:0 0 13px}.legend{display:flex;flex-wrap:wrap;gap:9px;padding:10px 5px 4px;font-size:13px;font-weight:700;color:#ffffff}.legend span{padding:4px 8px;border:1px solid #45677d;border-radius:7px;background:#102638}
-@media(max-width:900px){main{grid-template-columns:1fr}.stage,.side{grid-column:1;grid-row:auto}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .wide{grid-column:1/-1}}
-@media(max-width:580px){main{padding:10px}.side{display:flex}.panel{padding:12px}h1{font-size:18px}}
-</style>
-</head>
+:root{color-scheme:dark;--bg:#081522;--panel:#10283b;--line:#31536a;--cyan:#49dcff;--muted:#b8cbd8;--ink:#f5fbff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#24516a,#081522 65%);color:var(--ink);font:500 16px/1.5 "Segoe UI",Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--line);background:#071522cc}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#21c8ed,#17639b);font-weight:900;font-size:25px;box-shadow:0 6px 20px #00b8e844}h1{font-size:22px;margin:0;letter-spacing:.3px}.sub{font-size:13px;color:var(--muted)}.pill{border:1px solid #3a6a83;border-radius:30px;padding:6px 12px;background:#102d41;color:#9ceaff;font-size:13px}
+main{max-width:1500px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,.8fr);gap:15px}.panel{background:linear-gradient(145deg,#132f43f5,#0d2233f5);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 32px #0003}.stage{min-width:0;padding:8px}.side{display:flex;flex-direction:column;gap:12px}
+canvas{display:block;width:100%;height:auto;border-radius:11px;background:linear-gradient(180deg,#0a1d2c,#081521)}
+h2{font-size:17px;margin:0 0 12px}.modebar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:10px}.modebar select{width:100%;font-weight:700}
+select,button{font:inherit;color:var(--ink);background:#193b52;border:1px solid #41667d;border-radius:10px;padding:9px 12px}button{cursor:pointer;transition:transform .15s,background .15s}button:hover{background:#24536d;transform:translateY(-1px)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.primary{background:#078fc9;border-color:#30c9f2;font-weight:800}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.legend{display:flex;gap:7px;flex-wrap:wrap;padding:9px 4px 2px}.legend span{font-size:12px;border:1px solid #3c5b70;border-radius:8px;padding:3px 7px;background:#102638}
+.controls{display:grid;gap:13px}.control{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.control label{font-weight:700;font-size:14px}.control output{color:#8feaff;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}.control input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--cyan)}.control small{grid-column:1/-1;color:var(--muted);font-size:12px}.toggle{display:flex;align-items:center;gap:9px;font-weight:700}.toggle input{accent-color:var(--cyan);width:18px;height:18px}
+.colors{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.swatch{width:25px;height:25px;border-radius:50%;padding:0;border:2px solid #d8eaf4;background:var(--c)}.swatch[aria-pressed=true]{outline:2px solid var(--cyan);outline-offset:2px}.colors input{width:30px;height:28px;padding:0;border:0;background:transparent}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{background:#091d2b;border:1px solid #28475d;border-radius:10px;padding:10px}.metric small{display:block;color:#b9cfdd;font-size:12px}.metric strong{font-size:24px;font-weight:850;font-variant-numeric:tabular-nums}.wide{grid-column:1/-1}.formula{background:#091d2b;border-radius:9px;padding:9px;text-align:center;margin:7px 0;font-size:15px}.note{font-size:13px;color:var(--muted);margin:7px 0 0}.presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{font-size:12px;padding:6px 9px}.hidden{display:none!important}
+@media(max-width:960px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .full{grid-column:1/-1}}
+@media(max-width:620px){main{padding:9px}.side{display:flex}.panel{padding:11px}header{padding:12px}h1{font-size:19px}.modebar{grid-template-columns:1fr}.metrics strong{font-size:21px}}
+</style></head>
 <body>
-<header><div class="brand"><div class="brandmark" aria-label="Arindam E-Labs logo">A<span style="font-size:13px;align-self:end;margin-left:-7px;margin-bottom:4px">E</span></div><div><h1>Arindam E-Labs</h1><p>Interactive two-block, two-incline simulation · Offline desktop edition</p></div></div><span class="status" id="status">⏸ Paused</span></header>
+<header><div class="brand"><div class="logo">A<span style="font-size:12px;align-self:end;margin:0 0 5px -7px">E</span></div><div><h1>Arindam E-Labs · Pulley Lab</h1><div class="sub">Explore forces, motion, rope paths and mechanical advantage</div></div></div><span class="pill" id="status">⏸ Ready</span></header>
 <main>
 <section class="panel stage">
- <canvas id="scene" width="1000" height="610" aria-label="Animated physics diagram of two blocks connected by a rope over a pulley"></canvas>
- <div class="legend"><span style="color:#ffb84c">■ m₁ block</span><span style="color:#bca2ff">■ m₂ block</span><span style="color:#ffe34f">━ Tension</span><span style="color:#5ce7a2">━ Normal</span><span style="color:#ff8585">━ Weight</span><span style="color:#42dfff">━ Acceleration</span></div>
- <div class="actions">
-  <button class="primary" id="play">▶ Play</button><button id="pause">Ⅱ Pause</button><button id="reset">↻ Reset</button>
-
- </div>
+ <div class="modebar"><select id="mode" aria-label="Choose simulator"><option value="incline">1 · Two masses on inclined planes</option><option value="block">2 · Two hanging masses + tilting platform</option><option value="tackle">3 · Adjustable pulley train</option></select><span class="pill" id="modeTag">Incline system</span></div>
+ <canvas id="scene" width="1100" height="680" aria-label="Animated pulley physics simulator"></canvas>
+ <div class="legend"><span style="color:#ffbd69">■ Masses</span><span style="color:#ffe45c">━ Rope / tension</span><span style="color:#69e8ff">↗ Motion</span><span style="color:#68e6a0">◉ Rotating wheels</span></div>
+ <div class="actions"><button class="primary" id="play">▶ Play</button><button id="pause">Ⅱ Pause</button><button id="reset">↻ Reset</button></div>
 </section>
 <aside class="side">
- <section class="panel controls">
-  <h2>Parameters</h2>
-  <div class="control"><label for="a1">Left incline angle θ₁ (0°–90°)</label><output id="a1v">30°</output><input id="a1" type="range" min="0" max="90" value="30"></div>
-  <div class="control"><label for="a2">Right incline angle θ₂ (0°–90°)</label><output id="a2v">30°</output><input id="a2" type="range" min="0" max="90" value="30"></div>
-  <div class="control"><label for="m1">Mass m₁</label><output id="m1v">3.0 kg</output><input id="m1" type="range" min="0" max="10" step=".5" value="3"></div>
-  <div class="control"><label for="m2">Mass m₂</label><output id="m2v">2.0 kg</output><input id="m2" type="range" min="0" max="10" step=".5" value="2"></div>
-  <div class="control"><label>Left mass color</label><div class="palette" data-for="color1">
-   <button type="button" class="swatch" style="--swatch:#e99a25" data-color="#e99a25" aria-label="Amber" aria-pressed="true"></button><button type="button" class="swatch" style="--swatch:#36b8e8" data-color="#36b8e8" aria-label="Sky blue" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#38c98b" data-color="#38c98b" aria-label="Emerald" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#ed668d" data-color="#ed668d" aria-label="Rose" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#9a7be8" data-color="#9a7be8" aria-label="Violet" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#e8d45b" data-color="#e8d45b" aria-label="Gold" aria-pressed="false"></button><label class="custom-color" title="Choose custom color"><input id="color1" type="color" value="#e99a25" aria-label="Choose custom left mass color"></label>
-  </div></div>
-  <div class="control"><label>Right mass color</label><div class="palette" data-for="color2">
-   <button type="button" class="swatch" style="--swatch:#9a7be8" data-color="#9a7be8" aria-label="Violet" aria-pressed="true"></button><button type="button" class="swatch" style="--swatch:#36b8e8" data-color="#36b8e8" aria-label="Sky blue" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#38c98b" data-color="#38c98b" aria-label="Emerald" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#ed668d" data-color="#ed668d" aria-label="Rose" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#e99a25" data-color="#e99a25" aria-label="Amber" aria-pressed="false"></button><button type="button" class="swatch" style="--swatch:#e8d45b" data-color="#e8d45b" aria-label="Gold" aria-pressed="false"></button><label class="custom-color" title="Choose custom color"><input id="color2" type="color" value="#9a7be8" aria-label="Choose custom right mass color"></label>
-  </div></div>
-  <div class="control"><label for="speed">Animation speed</label><output id="speedv">0.8×</output><input id="speed" type="range" min="0.1" max="5" step="0.1" value="0.8"></div>
-  <div class="control"><label for="gravity">Gravity (g)</label><output id="gravityv">9.81 m/s²</output><input id="gravity" type="range" min="0" max="25" step="0.01" value="9.81"></div>
-  <div><h2 style="margin-bottom:8px">Quick presets</h2><div class="presets">
-   <button class="preset" data-v="30,30,3,2">Default</button><button class="preset" data-v="30,30,2,2">Equal masses</button><button class="preset" data-v="45,30,3,3">Different slopes</button><button class="preset" data-v="30,30,2,5">Heavier m₂</button>
-  </div></div>
+ <section class="panel"><h2>Simulation controls</h2><div class="controls">
+  <div class="control" id="wheelControl"><label for="wheels">Pulley wheels</label><output id="wheelsV">4</output><input id="wheels" type="range" min="1" max="8" step="1" value="4"><small>Change the number of wheels in the pulley train.</small></div>
+  <div class="control" id="angle1Control"><label for="angle1" id="angle1Label">Left incline angle</label><output id="angle1V">30°</output><input id="angle1" type="range" min="0" max="75" value="30"></div>
+  <div class="control" id="angle2Control"><label for="angle2" id="angle2Label">Right incline angle</label><output id="angle2V">30°</output><input id="angle2" type="range" min="0" max="75" value="30"></div>
+  <div class="control" id="m1Control"><label for="m1" id="m1Label">Left mass m₁</label><output id="m1V">3.0 kg</output><input id="m1" type="range" min=".2" max="12" step=".1" value="3"></div>
+  <div class="control" id="m2Control"><label for="m2" id="m2Label">Right mass m₂</label><output id="m2V">2.0 kg</output><input id="m2" type="range" min=".2" max="12" step=".1" value="2"></div>
+  <div class="control hidden" id="m3Control"><label for="m3">Right hanging mass m₃</label><output id="m3V">2.0 kg</output><input id="m3" type="range" min=".2" max="12" step=".1" value="2"></div>
+  <div class="control" id="gravityControl"><label for="gravity">Gravity g</label><output id="gravityV">9.81 m/s²</output><input id="gravity" type="range" min="0" max="25" step=".01" value="9.81"></div>
+  <div class="control"><label for="speed">Animation speed</label><output id="speedV">1.0×</output><input id="speed" type="range" min=".2" max="3" step=".1" value="1"></div>
+  <div class="control"><label>Mass colour</label><div class="colors"><button class="swatch" style="--c:#f2a541" data-col="#f2a541" aria-pressed="true" aria-label="Amber"></button><button class="swatch" style="--c:#46bce8" data-col="#46bce8" aria-label="Blue"></button><button class="swatch" style="--c:#55cb91" data-col="#55cb91" aria-label="Green"></button><button class="swatch" style="--c:#b49af4" data-col="#b49af4" aria-label="Violet"></button><button class="swatch" style="--c:#ee7898" data-col="#ee7898" aria-label="Pink"></button><input type="color" id="massColor" value="#f2a541" aria-label="Custom mass colour"></div></div>
+  <div class="control"><label>Surface friction</label><label class="toggle"><input type="checkbox" id="friction"> On</label></div>
+  <div class="control" id="muControl"><label for="mu">Friction coefficient μ</label><output id="muV">0.20</output><input id="mu" type="range" min="0" max="1" step=".01" value=".2"><small>Friction acts only where a block touches a track or platform.</small></div>
+ </div>
+ <div style="margin-top:14px"><h2 style="margin-bottom:8px">Quick setups</h2><div class="presets"><button data-preset="balanced">Balanced</button><button data-preset="light">Light / heavy</button><button data-preset="steep">Steep slopes</button><button data-preset="friction">High friction</button></div></div>
  </section>
- <section class="panel">
-  <h2>Live results</h2><div class="grid">
-   <div class="metric"><small>Acceleration |a|</small><strong id="accel">0.00</strong><small>m/s²</small></div>
-   <div class="metric"><small>Rope tension T</small><strong id="tension">0.00</strong><small>N</small></div>
-   <div class="metric"><small>Speed |v|</small><strong id="velocity">0.00</strong><small>m/s</small></div>
-   <div class="metric"><small>Elapsed time</small><strong id="time">0.00</strong><small>s</small></div>
-  </div>
-  <div class="metric" style="margin-top:10px"><small>Predicted direction</small><strong id="direction" style="font-size:16px">System balanced</strong><p class="note" id="explain">The components of gravity along both slopes are equal.</p></div>
- </section>
- <section class="panel wide">
-  <h2>Physics model</h2><p class="note">Ideal massless rope and pulley · Frictionless inclines · Adjustable gravity</p>
-  <div class="formula">F<sub>net</sub> = m₁g sinθ₁ − m₂g sinθ₂</div>
-  <div class="formula">a = F<sub>net</sub> / (m₁ + m₂)</div>
-  <div class="formula">T = m₁(g sinθ₁ − a)</div>
-  <p class="note">Positive acceleration: m₁ moves down its incline and m₂ moves up. Negative acceleration: the reverse. The animation stops at the end of the track; press Reset to return to the starting position.</p>
- </section>
+ <section class="panel"><h2>Live measurements</h2><div class="metrics">
+  <div class="metric"><small>Acceleration</small><strong id="accel">0.00</strong><small>m/s²</small></div><div class="metric"><small>Speed</small><strong id="velocity">0.00</strong><small>m/s</small></div>
+  <div class="metric"><small>Rope tension</small><strong id="tension">0.00</strong><small>N · approx.</small></div><div class="metric"><small>Elapsed time</small><strong id="time">0.00</strong><small>s</small></div>
+ </div><div class="metric" style="margin-top:8px"><small>Motion prediction</small><strong id="direction" style="font-size:16px">Ready to move</strong><p class="note" id="explain">Press Play to start the experiment.</p></div></section>
+ <section class="panel full"><h2>Physics notes</h2><div id="physicsText"><div class="formula">a = (m₁g sinθ₁ − m₂g sinθ₂) / (m₁ + m₂)</div><p class="note">Ideal rope and pulley. Friction is optional. The wheel rotates as the rope rolls over its rim.</p></div><p class="note">Educational idealisation: rope mass and pulley rotational inertia are neglected. Tension is shown as an ideal-model estimate.</p></section>
 </aside>
 </main>
 <script>
-(()=> {
- const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
- const gravity=()=>+$('gravity').value;
- let q=0,v=0,t=0,running=false,last=0,raf=0;
- // Satisfying mechanical-dial sound: short, dry detent clicks with a tiny
- // wooden/metallic double-tick. No continuous motor, hum, or engine tone.
- let audioCtx=null,nextDetentAt=0,lastSoundSpeed=0;
- function startWheelSound(){
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  try{if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();nextDetentAt=0;lastSoundSpeed=0;}catch(e){audioCtx=null;}
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
+const S={mode:'incline',q:0,v:0,t:0,run:false,last:0,raf:0,color:'#f2a541',audio:null,next:0};
+const val=id=>+$(id).value, g=()=>val('gravity'), mu=()=>$('friction').checked?val('mu'):0, wheels=()=>val('wheels');
+const fmt=n=>Math.abs(n)<.005?'0.00':n.toFixed(2), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function setMode(){S.mode=$('mode').value;S.q=0;S.v=0;S.t=0;S.run=false;cancelAnimationFrame(S.raf);stopSound();
+ $('wheelControl').classList.toggle('hidden',S.mode!=='tackle');
+ $('angle1Control').classList.toggle('hidden',S.mode==='tackle');$('angle2Control').classList.toggle('hidden',S.mode==='tackle');
+ $('m3Control').classList.toggle('hidden',S.mode!=='block');
+ $('angle1Label').textContent=S.mode==='block'?'Platform tilt angle':'Left incline angle';
+ $('angle2Label').textContent='Right incline angle';
+ $('m1Label').textContent=S.mode==='block'?'Left hanging mass m₁':S.mode==='tackle'?'Effort-side mass m₁':'Left mass m₁';
+ $('m2Label').textContent=S.mode==='block'?'Platform block m₂':S.mode==='tackle'?'Load mass m₂':'Right mass m₂';
+ $('modeTag').textContent=S.mode==='incline'?'Incline system':S.mode==='block'?'Three-body platform':'Block & tackle';
+ $('physicsText').innerHTML=S.mode==='incline'?'<div class="formula">a = (m₁g sinθ₁ − m₂g sinθ₂ − Fᶠ) / (m₁ + m₂)</div><p class="note">Two blocks share one continuous rope over one fixed pulley. Friction opposes the impending motion on both ramps.</p>':S.mode==='block'?'<div class="formula">a = (m₃g − m₁g − m₂g sinα − Fᶠ) / (m₁ + m₂ + m₃)</div><p class="note">Two independent ropes connect the platform block to the left and right hanging masses. Positive motion is to the right. Platform friction opposes motion.</p>':'<div class="formula">Mechanical advantage ≈ number of supporting rope parts</div><p class="note">An ideal block-and-tackle approximation: the load is supported by multiple rope parts. More wheels increase mechanical advantage. The rope is massless and wheels are ideal.</p>';
+ reset();updateLabels();
+}
+function updateLabels(){
+ $('wheelsV').textContent=wheels();$('angle1V').textContent=val('angle1')+'°';$('angle2V').textContent=val('angle2')+'°';
+ ['m1','m2','m3'].forEach(id=>$(id+'V').textContent=val(id).toFixed(1)+' kg');
+ $('gravityV').textContent=g().toFixed(2)+' m/s²';$('speedV').textContent=val('speed').toFixed(1)+'×';$('muV').textContent=val('mu').toFixed(2);
+}
+function physics(){
+ const G=g(),fr=mu(),m1=val('m1'),m2=val('m2'),m3=val('m3');let a=0,T=0,drive=0,description='';
+ if(S.mode==='incline'){
+  const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180;
+  drive=m1*G*Math.sin(A)-m2*G*Math.sin(B);const maxF=fr*G*(m1*Math.cos(A)+m2*Math.cos(B));
+  a=Math.abs(drive)<=maxF?.0:(drive-Math.sign(drive)*maxF)/(m1+m2);T=Math.max(0,m1*(G*Math.sin(A)-a));
+  description=Math.abs(a)<.005?'Static balance / friction holds':a>0?'Left block descends; right block rises':'Right block descends; left block rises';
+ }else if(S.mode==='block'){
+  const A=val('angle1')*Math.PI/180;drive=m3*G-m1*G-m2*G*Math.sin(A);
+  const maxF=fr*m2*G*Math.cos(A);a=Math.abs(drive)<=maxF?.0:(drive-Math.sign(drive)*maxF)/(m1+m2+m3);
+  T=Math.max(0,m1*G+m1*a);description=Math.abs(a)<.005?'Friction holds the platform block':a>0?'Block moves right · right mass descends':'Block moves left · left mass descends';
+ }else{
+  const n=wheels(),MA=Math.max(1,n);drive=m1*G-m2*G/MA;
+  a=drive/(m1+m2/(MA*MA));T=Math.max(0,m2*G/MA);
+  description=Math.abs(a)<.005?'Balanced effort and load':a>0?'Effort mass descends · load rises':'Load descends · effort mass rises';
  }
- function dialClick(when,velocity){
-  if(!audioCtx)return;
-  const amp=Math.min(.055,.018+velocity*.0015);
-  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
-  osc.type='triangle';osc.frequency.setValueAtTime(1650+Math.min(550,velocity*18),when);osc.frequency.exponentialRampToValueAtTime(520,when+.028);
-  filter.type='highpass';filter.frequency.value=380;gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(amp,when+.002);gain.gain.exponentialRampToValueAtTime(.0001,when+.034);
-  osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(when);osc.stop(when+.04);
-  // A quieter, slightly lower secondary detent gives the click a tactile double-action.
-  const tick=audioCtx.createOscillator(),tg=audioCtx.createGain();tick.type='sine';tick.frequency.setValueAtTime(760,when+.026);tg.gain.setValueAtTime(.0001,when+.026);tg.gain.exponentialRampToValueAtTime(amp*.22,when+.029);tg.gain.exponentialRampToValueAtTime(.0001,when+.052);tick.connect(tg);tg.connect(audioCtx.destination);tick.start(when+.026);tick.stop(when+.055);
- }
- function updateWheelSound(){
-  if(!audioCtx||!running||Math.abs(v)<.015)return;
-  if(audioCtx.state==='suspended')audioCtx.resume();
-  const now=audioCtx.currentTime,spd=Math.abs(v);
-  // Click cadence follows wheel rotation, with a restrained upper limit.
-  const interval=Math.max(.095,Math.min(.42,.34/(.35+spd*.65)));
-  if(!nextDetentAt||nextDetentAt<now-.12)nextDetentAt=now;
-  if(now>=nextDetentAt){dialClick(now,spd);nextDetentAt=now+interval;}
-  lastSoundSpeed=spd;
- }
- function stopWheelSound(){nextDetentAt=0;}
- const P=()=>({a1:+$('a1').value*Math.PI/180,a2:+$('a2').value*Math.PI/180,m1:+$('m1').value,m2:+$('m2').value});
- const calc=()=>{let p=P(),g=gravity(),f=p.m1*g*Math.sin(p.a1)-p.m2*g*Math.sin(p.a2),total=p.m1+p.m2,a=total>0?f/total:0;return {...p,g,f,a,T:p.m1*(g*Math.sin(p.a1)-a)}};
- const f=x=>Math.abs(x)<.005?'0.00':x.toFixed(2);
- function update(){
-  let p=calc();$('a1v').textContent=(p.a1*180/Math.PI).toFixed(0)+'°';$('a2v').textContent=(p.a2*180/Math.PI).toFixed(0)+'°';$('m1v').textContent=p.m1.toFixed(1)+' kg';$('m2v').textContent=p.m2.toFixed(1)+' kg';$('speedv').textContent=(+$('speed').value).toFixed(1)+'×';$('gravityv').textContent=p.g.toFixed(2)+' m/s²';
-  $('accel').textContent=f(Math.abs(p.a));$('tension').textContent=f(p.T);$('velocity').textContent=f(v);$('time').textContent=f(t);
-  $('direction').textContent=Math.abs(p.a)<.001?'System balanced':p.a>0?'m₁ down · m₂ up':'m₂ down · m₁ up';
-  $('explain').textContent='Net driving force = '+f(p.f)+' N. '+(p.f>0?'Left side dominates.':p.f<0?'Right side dominates.':'Forces balance.');
-  $('status').textContent=running?'▶ Running':Math.abs(v)>.001?'Ⅱ Paused':'⏸ Paused';
- }
- function tag(text,x,y,color,align='left',font='800 14px Segoe UI'){
-  c.save();c.font=font;c.textAlign=align;c.textBaseline='middle';
-  const w=c.measureText(text).width,padX=6,h=22,tx=align==='center'?x-w/2-padX:align==='right'?x-w-padX:x-padX;
-  c.fillStyle='rgba(4,15,25,.94)';c.strokeStyle='#7895a8';c.lineWidth=1.2;
-  c.beginPath();c.roundRect(tx,y-h/2,w+padX*2,h,6);c.fill();c.stroke();
-  c.fillStyle=color;c.shadowColor='#000';c.shadowBlur=2;c.fillText(text,x,y);c.restore();
- }
- function arrow(x,y,dx,dy,color,label,lx=10,ly=-15,align='left'){
-  let x2=x+dx,y2=y+dy;c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();let a=Math.atan2(dy,dx),h=11;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.5),y2-h*Math.sin(a-.5));c.lineTo(x2-h*Math.cos(a+.5),y2-h*Math.sin(a+.5));c.closePath();c.fill();c.restore();
-  tag(label,x2+lx,y2+ly,color,align,'800 13px Segoe UI');
- }
- function block(x,y,ang,col,label,m,theta,side){
-  let p=calc();
-  // Draw the block first; force vectors are deliberately anchored outside its
-  // silhouette so they cannot obscure the mass label or merge with the track.
-  c.save();c.translate(x,y);c.rotate(ang);c.fillStyle=col;c.strokeStyle='#fff0c9';c.lineWidth=3;c.shadowColor=col;c.shadowBlur=13;c.fillRect(-22,-22,44,44);c.shadowBlur=0;c.strokeRect(-22,-22,44,44);c.fillStyle='#101c2a';c.font='900 20px Aptos, Segoe UI, Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(label,0,0);c.restore();
-  const ux=side==='left'?Math.cos(theta):-Math.cos(theta),uy=-Math.sin(theta),nx=side==='left'?-Math.sin(theta):Math.sin(theta),ny=-Math.cos(theta);
-  // Offset force origins from the block centre; each vector gets its own lane.
-  const sign=side==='left'?-1:1;
-  const baseX=x+sign*47, baseY=y-37;
-  arrow(baseX,baseY,0,62,'#ff8585',label+'g',12,18,'left');
-  arrow(x+sign*47,y+7,nx*48,ny*48,'#55f0a7','N',side==='left'?12:-12,-18,side==='left'?'left':'right');
-  arrow(x-sign*47,y-7,ux*53,uy*53,'#ffe34f','T',side==='left'?-12:12,-19,side==='left'?'right':'left');
-  const comp=m*p.g*Math.sin(theta),compScale=Math.min(52,comp*1.45);
-  arrow(x+sign*48,y+36,-ux*compScale,-uy*compScale,'#ed9be0',label+'g sinθ',side==='left'?12:-12,22,side==='left'?'left':'right');
-  const aa=calc().a*(side==='left'?1:-1),alen=Math.min(48,Math.abs(aa)*15);
-  if(alen>1) arrow(x-sign*48,y-37,ux*Math.sign(aa)*alen,uy*Math.sign(aa)*alen,'#42dfff','a',side==='left'?-12:12,-22,side==='left'?'right':'left');
- }
- function draw(){
-  let p=calc(),cx=500,cy=165,trackLen=390,floorY=565,pulleyR=39;
-  c.clearRect(0,0,1000,610);
-
-  // Each incline meets the pulley at its true tangent point, keeping the
-  // rope straight and exactly aligned with the frictionless track.
-  const leftTop={x:cx-pulleyR*Math.sin(p.a1),y:cy-pulleyR*Math.cos(p.a1)};
-  const rightTop={x:cx+pulleyR*Math.sin(p.a2),y:cy-pulleyR*Math.cos(p.a2)};
-  const leftEnd={x:leftTop.x-trackLen*Math.cos(p.a1),y:leftTop.y+trackLen*Math.sin(p.a1)};
-  const rightEnd={x:rightTop.x+trackLen*Math.cos(p.a2),y:rightTop.y+trackLen*Math.sin(p.a2)};
-
-  // Solid ramp supports sit directly below each frictionless track.
-  c.fillStyle='#123f68';
-  c.beginPath();c.moveTo(leftTop.x,leftTop.y);c.lineTo(leftEnd.x,leftEnd.y);c.lineTo(leftEnd.x,floorY-2);c.lineTo(leftTop.x,floorY-2);c.closePath();c.fill();
-  c.beginPath();c.moveTo(rightTop.x,rightTop.y);c.lineTo(rightEnd.x,rightEnd.y);c.lineTo(rightEnd.x,floorY-2);c.lineTo(rightTop.x,floorY-2);c.closePath();c.fill();
-  // Track top edges: continuous from pulley tangent to the lower ramp ends.
-  c.strokeStyle='#9bd9ef';c.lineWidth=9;c.lineCap='round';
-  c.beginPath();c.moveTo(leftTop.x,leftTop.y);c.lineTo(leftEnd.x,leftEnd.y);
-  c.moveTo(rightTop.x,rightTop.y);c.lineTo(rightEnd.x,rightEnd.y);c.stroke();
-
-  // Floor / reference surface.
-  c.strokeStyle='#8099aa';c.lineWidth=3;c.beginPath();c.moveTo(25,floorY);c.lineTo(975,floorY);c.stroke();
-  for(let x=30;x<975;x+=23){c.beginPath();c.moveTo(x,floorY+1);c.lineTo(x-9,floorY+10);c.strokeStyle='#405a6b';c.lineWidth=1;c.stroke()}
-
-  // Blocks travel along the actual incline direction vectors.
-  let d1=Math.max(55,Math.min(trackLen-48,190+q*65));
-  let d2=Math.max(55,Math.min(trackLen-48,190-q*65));
-  const blockHalfDepth=22;
-  let x1=leftTop.x-d1*Math.cos(p.a1)-Math.sin(p.a1)*blockHalfDepth,y1=leftTop.y+d1*Math.sin(p.a1)-Math.cos(p.a1)*blockHalfDepth;
-  let x2=rightTop.x+d2*Math.cos(p.a2)+Math.sin(p.a2)*blockHalfDepth,y2=rightTop.y+d2*Math.sin(p.a2)-Math.cos(p.a2)*blockHalfDepth;
-
-  // Pulley and rotating spokes.
-  c.save();c.shadowColor='#f2b94b';c.shadowBlur=15;c.fillStyle='#234b63';c.strokeStyle='#ffd36a';c.lineWidth=5;
-  c.beginPath();c.arc(cx,cy,pulleyR,0,Math.PI*2);c.fill();c.stroke();c.restore();
-  c.save();c.translate(cx,cy);c.rotate(-(q*65)/pulleyR);c.strokeStyle='#b9d7e5';c.lineWidth=3.5;
-  for(let i=0;i<8;i++){let a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*9,Math.sin(a)*9);c.lineTo(Math.cos(a)*31,Math.sin(a)*31);c.stroke()}
-  c.restore();
-  c.fillStyle='#f5c65d';c.strokeStyle='#fff0b5';c.lineWidth=2;c.beginPath();c.arc(cx,cy,8,0,Math.PI*2);c.fill();c.stroke();
-
-  // Rope: straight, slope-aligned segments meeting the pulley tangentially.
-  // Each tangent point is perpendicular to its incline-side rope direction.
-  const leftTangent={x:cx-pulleyR*Math.sin(p.a1),y:cy-pulleyR*Math.cos(p.a1)};
-  const rightTangent={x:cx+pulleyR*Math.sin(p.a2),y:cy-pulleyR*Math.cos(p.a2)};
-  // Attach at the centre of the pulley-facing end face, exactly on the block's width centreline.
-  const leftAttach={x:x1+Math.cos(p.a1)*22,y:y1-Math.sin(p.a1)*22};
-  const rightAttach={x:x2-Math.cos(p.a2)*22,y:y2-Math.sin(p.a2)*22};
-  const leftAngle=Math.atan2(leftTangent.y-cy,leftTangent.x-cx);
-  const rightAngle=Math.atan2(rightTangent.y-cy,rightTangent.x-cx);
-  c.strokeStyle='#ffe34f';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';c.beginPath();
-  c.moveTo(leftAttach.x,leftAttach.y);c.lineTo(leftTangent.x,leftTangent.y);
-  c.arc(cx,cy,pulleyR,leftAngle,rightAngle,false);
-  c.lineTo(rightAttach.x,rightAttach.y);c.stroke();
-
-  block(x1,y1,-p.a1,$('color1').value,'m₁',p.m1,p.a1,'left');
-  block(x2,y2,p.a2,$('color2').value,'m₂',p.m2,p.a2,'right');
-
-  // Angle indicators are independent curved markers, placed in clear space
-  // below/outside the blocks and away from the long incline edge strokes.
-  c.save();c.lineWidth=3;c.strokeStyle='#ffffff';c.fillStyle='#ffffff';c.font='800 18px Aptos, Segoe UI, Arial';c.textAlign='center';c.textBaseline='middle';
-  const angleY=floorY-54,arcR=43;
-  c.beginPath();c.arc(leftEnd.x+18,angleY,arcR,-p.a1,0);c.stroke();
-  tag('θ₁',leftEnd.x+72,angleY-13,'#ffffff','center','900 16px Segoe UI');
-  c.beginPath();c.arc(rightEnd.x-18,angleY,arcR,Math.PI,Math.PI+p.a2);c.stroke();
-  tag('θ₂',rightEnd.x-72,angleY-13,'#ffffff','center','900 16px Segoe UI');c.restore();
-  tag('T',cx-75,cy-58,'#ffe34f','center','900 16px Segoe UI');
-  tag('IDEAL PULLEY',cx,cy+67,'#d9edf8','center','800 12px Segoe UI');
-  tag('Frictionless surface',cx,600,'#d9edf8','center','800 13px Segoe UI');
-  tag('m₁ = '+p.m1+' kg',42,38,'#ffd58a','left','900 16px Aptos, Segoe UI, Arial');
-  tag('m₂ = '+p.m2+' kg',958,38,'#d7caff','right','900 16px Aptos, Segoe UI, Arial');
-  tag('a = '+f(Math.abs(p.a))+' m/s²',500,38,'#69e8ff','center','900 16px Aptos, Segoe UI, Arial');
- }
- function reset(){cancelAnimationFrame(raf);stopWheelSound();q=0;v=0;t=0;running=false;last=0;update();draw()}
- function tick(now){
-  if(!running)return;
-  let frameDt=Math.min((now-last)/1000||0,.05);last=now;
-  let remaining=frameDt*(+$('speed').value)*0.65,p=calc();
-  // Substeps avoid jerky jumps when the animation speed is increased.
-  while(remaining>0){
-   let dt=Math.min(remaining,1/240),old=v;
-   v+=p.a*dt;t+=dt;q+=(old+v)*.5*dt;remaining-=dt;
-   const travelLimit=Math.min((390-48-190)/65,(190-55)/65);
-    if(Math.abs(q)>=travelLimit){q=Math.sign(q)*travelLimit;v=0;running=false;break}
-  }
-  update();draw();updateWheelSound();if(running)raf=requestAnimationFrame(tick);else stopWheelSound();
- }
- $('play').onclick=()=>{if(running)return;running=true;last=0;startWheelSound();update();raf=requestAnimationFrame(tick)};$('pause').onclick=()=>{running=false;cancelAnimationFrame(raf);stopWheelSound();update()};$('reset').onclick=reset;
- ['a1','a2','m1','m2','gravity'].forEach(id=>$(id).addEventListener('input',reset));
- ['color1','color2'].forEach(id=>$(id).addEventListener('input',()=>{const pal=document.querySelector('.palette[data-for="'+id+'"]');pal.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color.toLowerCase()===$(id).value.toLowerCase())));draw()}));
- document.querySelectorAll('.palette .swatch').forEach(b=>b.addEventListener('click',()=>{const pal=b.closest('.palette'),id=pal.dataset.for;$(id).value=b.dataset.color;pal.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()}));
- $('speed').addEventListener('input',()=>{update()});
- document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{b.dataset.v.split(',').forEach((x,i)=>$('a1 a2 m1 m2'.split(' ')[i]).value=x);reset()});
- update();draw();
+ return {a,T,drive,description,MA:S.mode==='tackle'?wheels():1};
+}
+function update(){
+ updateLabels();const p=physics();$('accel').textContent=fmt(Math.abs(p.a));$('velocity').textContent=fmt(Math.abs(S.v));$('tension').textContent=fmt(p.T);$('time').textContent=fmt(S.t);
+ $('direction').textContent=p.description;$('explain').textContent='Net driving force: '+fmt(p.drive)+' N · '+( $('friction').checked?'friction enabled':'friction disabled');
+ $('status').textContent=S.run?'▶ Running':Math.abs(S.v)>.001?'Ⅱ Paused':'⏸ Ready';
+}
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
+function line(points,color='#ffe45c',width=4){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
+function wheel(x,y,r,rot=0){ctx.save();ctx.shadowColor='#6ce8ff';ctx.shadowBlur=14;ctx.fillStyle='#294d62';ctx.strokeStyle='#b8d7e6';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();ctx.save();ctx.translate(x,y);ctx.rotate(rot);for(let i=0;i<8;i++){let a=i*Math.PI/4;line([[Math.cos(a)*7,Math.sin(a)*7],[Math.cos(a)*(r-7),Math.sin(a)*(r-7)]],'#b5d6e4',3)}ctx.fillStyle='#ffe07a';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore()}
+function block(x,y,w,h,text,col=S.color,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.shadowColor=col;ctx.shadowBlur=13;rounded(-w/2,-h/2,w,h,7,col,'#fff0c9');ctx.shadowBlur=0;ctx.fillStyle='#132333';ctx.font='bold 19px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,0,0);ctx.restore()}
+function tag(text,x,y){ctx.font='bold 15px Segoe UI';ctx.textAlign='center';ctx.fillStyle='#d8eaf5';ctx.fillText(text,x,y)}
+function drawIncline(){
+ const a=val('angle1')*Math.PI/180,b=val('angle2')*Math.PI/180,cx=550,cy=145,R=38,L=440,travel=clamp(S.q*42,-90,90);
+ const lt=[cx-R*Math.sin(a),cy-R*Math.cos(a)],rt=[cx+R*Math.sin(b),cy-R*Math.cos(b)];
+ const le=[lt[0]-L*Math.cos(a),lt[1]+L*Math.sin(a)],re=[rt[0]+L*Math.cos(b),rt[1]+L*Math.sin(b)];
+ // Touching ramps share the central valley line: no open gap under the blocks.
+ ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(lt[0],lt[1]);ctx.lineTo(le[0],le[1]);ctx.lineTo(le[0],610);ctx.lineTo(lt[0],610);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(rt[0],rt[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],610);ctx.lineTo(rt[0],610);ctx.closePath();ctx.fill();
+ line([lt,le],'#a5dced',10);line([rt,re],'#a5dced',10);
+ const d1=clamp(210+travel,85,350),d2=clamp(210-travel,85,350),h=25;
+ const x1=lt[0]-d1*Math.cos(a),y1=lt[1]+d1*Math.sin(a),x2=rt[0]+d2*Math.cos(b),y2=rt[1]+d2*Math.sin(b);
+ const attach1=[x1+Math.cos(a)*h,y1-Math.sin(a)*h],attach2=[x2-Math.cos(b)*h,y2-Math.sin(b)*h];
+ const p1=Math.atan2(lt[1]-cy,lt[0]-cx),p2=Math.atan2(rt[1]-cy,rt[0]-cx);
+ line([attach1,lt],'#ffe45c',4);ctx.beginPath();ctx.arc(cx,cy,R,p1,p2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=4;ctx.stroke();line([rt,attach2],'#ffe45c',4);
+ wheel(cx,cy,R,-S.q*1.2);block(x1,y1,55,50,'m₁',S.color,-a);block(x2,y2,55,50,'m₂','#9c8be9',b);
+ tag('θ₁ '+val('angle1')+'°',le[0]+75,580);tag('θ₂ '+val('angle2')+'°',re[0]-75,580);tag('One continuous rope · one fixed wheel',550,65);
+}
+function drawPlatform(){
+ const alpha=val('angle1')*Math.PI/180,baseX=550,baseY=360,L=430,shift=clamp(S.q*35,-85,85),leftX=baseX-L/2,rightX=baseX+L/2;
+ const ux=Math.cos(alpha),uy=-Math.sin(alpha),cx=baseX+shift,cy=baseY-shift*Math.tan(alpha);
+ // Elevated tilting surface, with independent rope runs and two end pulleys.
+ line([[leftX,baseY+L*.22],[leftX,baseY+L*.22+80],[rightX,baseY+L*.22+80]],'#506f82',7);
+ const pL=[leftX,cy-uy*18],pR=[rightX,cy-uy*18];
+ line([[leftX,cy],[rightX,cy]],'#9bd9ed',14);
+ wheel(leftX,cy-42,32,-S.q);wheel(rightX,cy-42,32,S.q);
+ const blockY=cy-31;block(cx,blockY,72,56,'m₂','#a99af0',-alpha);
+ // Rope endpoints attach to opposite sides of the platform block, pass over the wheels, then descend.
+ const lAttach=[cx-36*ux,blockY+36*uy],rAttach=[cx+36*ux,blockY-36*uy];
+ line([lAttach,[leftX,cy-42],[leftX,cy+80]],'#ffe45c',4);line([rAttach,[rightX,cy-42],[rightX,cy+80]],'#ffe45c',4);
+ const hangY=cy+80+clamp(S.q*26,-55,55);
+ block(leftX,hangY+30,54,48,'m₁',S.color);block(rightX,hangY+30,54,48,'m₃','#62c6e8');
+ tag('Tilting surface · '+val('angle1')+'°',550,120);tag('Independent left + right ropes',550,620);
+}
+function drawTackle(){
+ const n=wheels(),x=500,top=95,R=35,gap=66,shift=clamp(S.q*18,-65,65);
+ // Upper row are fixed wheels; lower row are moving wheels carried by the load block.
+ const fixed=Math.ceil(n/2),moving=Math.floor(n/2);
+ for(let i=0;i<fixed;i++)wheel(x+(i-(fixed-1)/2)*92,top,R,S.q*1.6);
+ const lowerY=top+155+shift;
+ for(let i=0;i<moving;i++)wheel(x+(i-(moving-1)/2)*92,lowerY,R,-S.q*1.6);
+ if(moving===0){wheel(x,top+150,R,S.q*1.6)}
+ // A readable alternating reeving path: each rope part wraps the rim of the next wheel.
+ const startX=x-fixed*46-46,points=[[startX,top-3]];
+ let currentY=top-3;
+ for(let i=0;i<n;i++){const xx=x+((i%2===0)?-1:1)*(Math.floor(i/2)+.5)*70;const yy=i%2===0?lowerY:top;points.push([xx,yy]);}
+ points.push([x+fixed*46+65,top+240+shift*.5]);line(points,'#ffe45c',4);
+ const loadY=top+285+shift;block(x,loadY,95,65,'LOAD','#efa34b');
+ // Free-end effort mass counterbalances the supported load.
+ line([[startX,top-3],[startX,top+230-shift*.45]],'#ffe45c',4);block(startX,top+260-shift*.45,58,50,'m₁',S.color);
+ tag(n+' wheels · '+Math.max(1,n)+' supporting rope part(s)',550,570);tag('Mechanical advantage ≈ '+Math.max(1,n),550,610);
+}
+function draw(){
+ const c=ctx;c.clearRect(0,0,1100,680);
+ // Soft star-like workshop lights and floor baseline.
+ c.save();for(let i=0;i<22;i++){c.fillStyle='rgba(105,190,220,.13)';c.beginPath();c.arc((i*173)%1100,(i*97)%650,1.6,0,Math.PI*2);c.fill()}c.restore();
+ if(S.mode==='incline')drawIncline();else if(S.mode==='block')drawPlatform();else drawTackle();
+ const p=physics();tag('a = '+fmt(Math.abs(p.a))+' m/s²',550,35);
+}
+function reset(){cancelAnimationFrame(S.raf);stopSound();S.q=0;S.v=0;S.t=0;S.run=false;update();draw()}
+function frame(now){if(!S.run)return;let dt=Math.min((now-S.last)/1000||0,.04);S.last=now;let p=physics(),remaining=dt*val('speed');
+ while(remaining>0){let step=Math.min(remaining,1/180);S.v+=p.a*step;S.q+=S.v*step;S.t+=step;remaining-=step;
+ if(Math.abs(S.q)>4.2){S.q=Math.sign(S.q)*4.2;S.v=0;S.run=false;break}}
+ update();draw();soundTick();if(S.run)S.raf=requestAnimationFrame(frame);else stopSound();
+}
+function startSound(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{if(!S.audio)S.audio=new AC();if(S.audio.state==='suspended')S.audio.resume();S.next=0}catch(e){S.audio=null}}
+function clickSound(when,velocity){if(!S.audio)return;const amp=Math.min(.055,.018+velocity*.0015),o=S.audio.createOscillator(),gain=S.audio.createGain(),filter=S.audio.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(1650+Math.min(550,velocity*18),when);o.frequency.exponentialRampToValueAtTime(520,when+.028);filter.type='highpass';filter.frequency.value=380;gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(amp,when+.002);gain.gain.exponentialRampToValueAtTime(.0001,when+.034);o.connect(filter);filter.connect(gain);gain.connect(S.audio.destination);o.start(when);o.stop(when+.04);const tick=S.audio.createOscillator(),tg=S.audio.createGain();tick.type='sine';tick.frequency.setValueAtTime(760,when+.026);tg.gain.setValueAtTime(.0001,when+.026);tg.gain.exponentialRampToValueAtTime(amp*.22,when+.029);tg.gain.exponentialRampToValueAtTime(.0001,when+.052);tick.connect(tg);tg.connect(S.audio.destination);tick.start(when+.026);tick.stop(when+.055)}
+function soundTick(){if(!S.audio||!S.run||Math.abs(S.v)<.015)return;if(S.audio.state==='suspended')S.audio.resume();let now=S.audio.currentTime,spd=Math.abs(S.v),interval=Math.max(.095,Math.min(.42,.34/(.35+spd*.65)));if(!S.next||S.next<now-.12)S.next=now;if(now>=S.next){clickSound(now,spd);S.next=now+interval}}
+function stopSound(){S.next=0}
+$('play').onclick=()=>{if(S.run)return;S.run=true;S.last=0;startSound();update();S.raf=requestAnimationFrame(frame)};
+$('pause').onclick=()=>{S.run=false;cancelAnimationFrame(S.raf);stopSound();update()};
+$('reset').onclick=reset;$('mode').onchange=setMode;
+['wheels','angle1','angle2','m1','m2','m3','gravity','mu'].forEach(id=>$(id).addEventListener('input',()=>{updateLabels();if(id!=='speed')reset();else update()}));
+$('speed').addEventListener('input',update);$('friction').onchange=reset;
+$('massColor').oninput=e=>{S.color=e.target.value;document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-pressed','false'));draw()};
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{S.color=b.dataset.col;$('massColor').value=S.color;document.querySelectorAll('.swatch').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const p=b.dataset.preset;if(p==='balanced'){$('m1').value=3;$('m2').value=3;$('angle1').value=30;$('angle2').value=30;$('friction').checked=false}else if(p==='light'){$('m1').value=1;$('m2').value=8;$('angle1').value=25;$('angle2').value=55}else if(p==='steep'){$('angle1').value=65;$('angle2').value=45}else{$('mu').value=.65;$('friction').checked=true}reset()});
+setMode();
 })();
-</script>
-</body></html>
+</script></body></html>
