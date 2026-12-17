@@ -498,7 +498,7 @@ export default function App() {
       />
 
       {/* Main Container Layout */}
-      <div className="flex flex-1 pt-[50px] overflow-hidden relative">
+      <div className="flex flex-1 pt-[64px] overflow-hidden relative">
         {/* Left Control Sidebar */}
         <Sidebar
           params={params}
