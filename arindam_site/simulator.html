@@ -39,7 +39,7 @@ select,button{font:inherit;color:var(--ink);background:#193b52;border:1px solid 
   <div class="control"><label for="speed">Animation speed</label><output id="speedV">1.0×</output><input id="speed" type="range" min=".2" max="3" step=".1" value="1"></div>
   <div class="control"><label>Mass colour</label><div class="colors"><button class="swatch" style="--c:#f2a541" data-col="#f2a541" aria-pressed="true" aria-label="Amber"></button><button class="swatch" style="--c:#46bce8" data-col="#46bce8" aria-label="Blue"></button><button class="swatch" style="--c:#55cb91" data-col="#55cb91" aria-label="Green"></button><button class="swatch" style="--c:#b49af4" data-col="#b49af4" aria-label="Violet"></button><button class="swatch" style="--c:#ee7898" data-col="#ee7898" aria-label="Pink"></button><input type="color" id="massColor" value="#f2a541" aria-label="Custom mass colour"></div></div>
   <div class="control"><label>Surface friction</label><label class="toggle"><input type="checkbox" id="friction"> On</label></div>
-  <div class="control" id="muControl"><label for="mu">Friction coefficient μ</label><output id="muV">0.20</output><input id="mu" type="range" min="0" max="1" step=".01" value=".2"><small>Friction acts only where a block touches a track or platform.</small></div>
+  <div class="control" id="muControl"><label for="mu">Friction coefficient μ</label><output id="muV">0.20</output><input id="mu" type="range" min="0" max="1" step=".01" value=".2"><small>On tracks/platforms it acts at the contact surface; in the pulley train it represents wheel-bearing losses.</small></div>
  </div>
  <div style="margin-top:14px"><h2 style="margin-bottom:8px">Quick setups</h2><div class="presets"><button data-preset="balanced">Balanced</button><button data-preset="light">Light / heavy</button><button data-preset="steep">Steep slopes</button><button data-preset="friction">High friction</button></div></div>
  </section>
@@ -65,7 +65,7 @@ function setMode(){S.mode=$('mode').value;S.q=0;S.v=0;S.t=0;S.run=false;cancelAn
  $('m1Label').textContent=S.mode==='block'?'Left hanging mass m₁':S.mode==='tackle'?'Effort-side mass m₁':'Left mass m₁';
  $('m2Label').textContent=S.mode==='block'?'Platform block m₂':S.mode==='tackle'?'Load mass m₂':'Right mass m₂';
  $('modeTag').textContent=S.mode==='incline'?'Incline system':S.mode==='block'?'Three-body platform':'Block & tackle';
- $('physicsText').innerHTML=S.mode==='incline'?'<div class="formula">a = (m₁g sinθ₁ − m₂g sinθ₂ − Fᶠ) / (m₁ + m₂)</div><p class="note">Two blocks share one continuous rope over one fixed pulley. Friction opposes the impending motion on both ramps.</p>':S.mode==='block'?'<div class="formula">a = (m₃g − m₁g − m₂g sinα − Fᶠ) / (m₁ + m₂ + m₃)</div><p class="note">Two independent ropes connect the platform block to the left and right hanging masses. Positive motion is to the right. Platform friction opposes motion.</p>':'<div class="formula">Mechanical advantage ≈ number of supporting rope parts</div><p class="note">An ideal block-and-tackle approximation: the load is supported by multiple rope parts. More wheels increase mechanical advantage. The rope is massless and wheels are ideal.</p>';
+ $('physicsText').innerHTML=S.mode==='incline'?'<div class="formula">a = (m₁g sinθ₁ − m₂g sinθ₂ − Fᶠ) / (m₁ + m₂)</div><p class="note">Two blocks share one continuous rope over one fixed pulley. Friction opposes the impending motion on both ramps.</p>':S.mode==='block'?'<div class="formula">a = (m₃g − m₁g − m₂g sinα − Fᶠ) / (m₁ + m₂ + m₃)</div><p class="note">Two independent ropes connect the platform block to the left and right hanging masses. Positive motion is to the right. Platform friction opposes motion.</p>':'<div class="formula">Mechanical advantage ≈ number of supporting rope parts</div><p class="note">An ideal block-and-tackle approximation: the load is supported by multiple rope parts. More wheels increase mechanical advantage. With friction enabled, wheel-bearing losses reduce system efficiency.</p>';
  reset();updateLabels();
 }
 function updateLabels(){
@@ -85,8 +85,8 @@ function physics(){
   const maxF=fr*m2*G*Math.cos(A);a=Math.abs(drive)<=maxF?.0:(drive-Math.sign(drive)*maxF)/(m1+m2+m3);
   T=Math.max(0,m1*G+m1*a);description=Math.abs(a)<.005?'Friction holds the platform block':a>0?'Block moves right · right mass descends':'Block moves left · left mass descends';
  }else{
-  const n=wheels(),MA=Math.max(1,n);drive=m1*G-m2*G/MA;
-  a=drive/(m1+m2/(MA*MA));T=Math.max(0,m2*G/MA);
+  const n=wheels(),MA=Math.max(1,n),efficiency=1-.22*fr;drive=m1*G-m2*G/(MA*efficiency);
+  a=drive/(m1+m2/(MA*MA));T=Math.max(0,m2*G/(MA*efficiency));
   description=Math.abs(a)<.005?'Balanced effort and load':a>0?'Effort mass descends · load rises':'Load descends · effort mass rises';
  }
  return {a,T,drive,description,MA:S.mode==='tackle'?wheels():1};
@@ -128,7 +128,7 @@ function drawPlatform(){
  const blockY=cy-31;block(cx,blockY,72,56,'m₂','#a99af0',-alpha);
  // Rope endpoints attach to opposite sides of the platform block, pass over the wheels, then descend.
  const lAttach=[cx-36*ux,blockY+36*uy],rAttach=[cx+36*ux,blockY-36*uy];
- line([lAttach,[leftX,cy-42],[leftX,cy+80]],'#ffe45c',4);line([rAttach,[rightX,cy-42],[rightX,cy+80]],'#ffe45c',4);
+ ctx.strokeStyle='#ffe45c';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(lAttach[0],lAttach[1]);ctx.lineTo(leftX+24,cy-62);ctx.arc(leftX,cy-42,32,-.67,2.35,false);ctx.lineTo(leftX,cy+80);ctx.stroke();ctx.beginPath();ctx.moveTo(rAttach[0],rAttach[1]);ctx.lineTo(rightX-24,cy-62);ctx.arc(rightX,cy-42,32,-2.47,-.47,false);ctx.lineTo(rightX,cy+80);ctx.stroke();
  const hangY=cy+80+clamp(S.q*26,-55,55);
  block(leftX,hangY+30,54,48,'m₁',S.color);block(rightX,hangY+30,54,48,'m₃','#62c6e8');
  tag('Tilting surface · '+val('angle1')+'°',550,120);tag('Independent left + right ropes',550,620);
