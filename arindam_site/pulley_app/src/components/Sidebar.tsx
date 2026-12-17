@@ -283,7 +283,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Surface Friction Controls */}
-        {state.mode === 'double_incline' ? (
+        {false ? (
           <div className="space-y-2 p-2 rounded-lg border border-[#D97706]/20 bg-[#D97706]/5 animate-fadeIn">
             <div className="text-[10px] uppercase font-extrabold text-[#D97706] tracking-wider">
               Dual Surface Friction (μ)
@@ -349,14 +349,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         ) : null}
 
-        {state.mode === 'table_2pulley' && (
+        {isThreeMass && (
           <div className="space-y-1 animate-fadeIn">
             <div className="flex justify-between items-end"><label className={`text-xs font-semibold ${isLight?'text-[#334155]':'text-[#D5DDE6]'}`}>Raised track tilt (θ)</label><span className="font-mono text-xs font-bold">{params.inclineAngle.toFixed(0)}°</span></div>
             <input type="range" min="-25" max="25" step="1" value={params.inclineAngle} onChange={e=>onChangeParams({inclineAngle:parseFloat(e.target.value)})} className="w-full accent-[#0284C7]"/>
           </div>
         )}
         {/* Left Incline Angle Slider */}
-        {(state.mode === 'inclined' || state.mode === 'double_incline') && (
+        {(state.mode === 'inclined') && (
           <div className="space-y-1 animate-fadeIn">
             <div className="flex justify-between items-end">
               <label className={`text-xs font-semibold ${isLight ? 'text-[#334155]' : 'text-[#D5DDE6]'}`}>Left Angle (θ<sub>1</sub>)</label>
@@ -377,7 +377,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
 
         {/* Right Incline Angle Slider (Double Incline) */}
-        {state.mode === 'double_incline' && (
+        {false && (
           <div className="space-y-1 animate-fadeIn">
             <div className="flex justify-between items-end">
               <label className={`text-xs font-semibold ${isLight ? 'text-[#334155]' : 'text-[#D5DDE6]'}`}>Right Angle (θ<sub>2</sub>)</label>
