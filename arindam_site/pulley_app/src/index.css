@@ -2,18 +2,19 @@
 @import "katex/dist/katex.min.css";
 
 :root {
-  --bg-color: #0B0E14;
-  --panel-bg: #1A1E27;
-  --panel-bg-translucent: rgba(26, 30, 39, 0.92);
-  --border-color: #2A303A;
-  --primary-teal: #00F2FE;
-  --primary-teal-glow: rgba(0, 242, 254, 0.35);
-  --secondary-lime: #00FF8C;
-  --secondary-lime-glow: rgba(0, 255, 140, 0.35);
+  --bg-color: #101827;
+  --panel-bg: #1C293D;
+  --panel-bg-translucent: rgba(28, 41, 61, 0.94);
+  --border-color: #34435B;
+  --primary-teal: #8B9CFF;
+  --primary-teal-glow: rgba(139, 156, 255, 0.28);
+  --secondary-lime: #7DDFC3;
+  --secondary-lime-glow: rgba(125, 223, 195, 0.25);
   --vector-red: #FF4646;
-  --text-color: #A9B2BC;
-  --text-light: #D5DDE6;
-  --font-main: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --text-color: #B8C2D5;
+  --text-light: #F0F2FA;
+  --font-main: 'Manrope', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', Courier, monospace;
 }
 
@@ -26,6 +27,9 @@ body, html {
   background-color: var(--bg-color);
   color: var(--text-color);
   font-family: var(--font-main);
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   user-select: none;
 }
 
