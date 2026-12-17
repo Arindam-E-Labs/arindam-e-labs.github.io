@@ -45,7 +45,7 @@ select,button{font:inherit;color:var(--ink);background:#193b52;border:1px solid 
  </section>
  <section class="panel"><h2>Live measurements</h2><div class="metrics">
   <div class="metric"><small>Acceleration</small><strong id="accel">0.00</strong><small>m/s²</small></div><div class="metric"><small>Speed</small><strong id="velocity">0.00</strong><small>m/s</small></div>
-  <div class="metric"><small>Rope tension</small><strong id="tension">0.00</strong><small>N · approx.</small></div><div class="metric"><small>Elapsed time</small><strong id="time">0.00</strong><small>s</small></div>
+  <div class="metric"><small>Rope tension · mean if two ropes</small><strong id="tension">0.00</strong><small>N · approx.</small></div><div class="metric"><small>Elapsed time</small><strong id="time">0.00</strong><small>s</small></div>
  </div><div class="metric" style="margin-top:8px"><small>Motion prediction</small><strong id="direction" style="font-size:16px">Ready to move</strong><p class="note" id="explain">Press Play to start the experiment.</p></div></section>
  <section class="panel full"><h2>Physics notes</h2><div id="physicsText"><div class="formula">a = (m₁g sinθ₁ − m₂g sinθ₂) / (m₁ + m₂)</div><p class="note">Ideal rope and pulley. Friction is optional. The wheel rotates as the rope rolls over its rim.</p></div><p class="note">Educational idealisation: rope mass and pulley rotational inertia are neglected. Tension is shown as an ideal-model estimate.</p></section>
 </aside>
@@ -74,24 +74,30 @@ function updateLabels(){
  $('gravityV').textContent=g().toFixed(2)+' m/s²';$('speedV').textContent=val('speed').toFixed(1)+'×';$('muV').textContent=val('mu').toFixed(2);
 }
 function physics(){
- const G=g(),fr=mu(),m1=val('m1'),m2=val('m2'),m3=val('m3');let a=0,T=0,drive=0,description='',normal=0,effMass=0;
+ const G=g(),fr=mu(),m1=val('m1'),m2=val('m2'),m3=val('m3');let a=0,T=0,TL=0,TR=0,drive=0,description='',normal=0,effMass=0;
  if(S.mode==='incline'){
   const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180;drive=G*(m1*Math.sin(A)-m2*Math.sin(B));normal=G*(m1*Math.cos(A)+m2*Math.cos(B));effMass=m1+m2;
-  const f=fr*normal,drag=Math.abs(S.v)>.003?Math.sign(S.v)*f:Math.abs(drive)<=f?drive:Math.sign(drive)*f;a=(drive-drag)/effMass;T=Math.max(0,m1*(G*Math.sin(A)-a));
-  description=Math.abs(a)<.005?'Static friction holds':a>0?'m₁ descends · m₂ rises':'m₂ descends · m₁ rises';
+  const fk=fr*normal,drag=Math.abs(S.v)>.003?Math.sign(S.v)*fk:Math.abs(drive)<=fk?drive:Math.sign(drive)*fk;
+  a=(drive-drag)/effMass;T=Math.max(0,m1*(G*Math.sin(A)-a));TL=TR=T;
+  description=Math.abs(a)<.005?'Static friction holds':a>0?'m₁ moves down its slope · m₂ moves up':'m₂ moves down its slope · m₁ moves up';
  }else if(S.mode==='block'){
   const A=val('angle1')*Math.PI/180;drive=G*(m3-m1-m2*Math.sin(A));normal=m2*G*Math.cos(A);effMass=m1+m2+m3;
-  const f=fr*normal,drag=Math.abs(S.v)>.003?Math.sign(S.v)*f:Math.abs(drive)<=f?drive:Math.sign(drive)*f;a=(drive-drag)/effMass;T=(m1*(G+a)+m3*(G-a))/2;
-  description=Math.abs(a)<.005?'Static friction holds centre block':a>0?'Centre block → right · m₃ descends':'Centre block → left · m₁ descends';
+  const fk=fr*normal,drag=Math.abs(S.v)>.003?Math.sign(S.v)*fk:Math.abs(drive)<=fk?drive:Math.sign(drive)*fk;
+  a=(drive-drag)/effMass;
+  TL=m1*(G+a);TR=m3*(G-a);T=(TL+TR)/2;
+  description=Math.abs(a)<.005?'Static friction holds centre block':a>0?'Centre block moves right · right mass descends':'Centre block moves left · left mass descends';
  }else{
-  const n=wheels(),moving=Math.max(1,Math.floor(n/2)),MA=n===1?1:2*moving;drive=G*(m1-m2/MA);effMass=m1+m2/(MA*MA);
-  const f=fr*.02*Math.max(0,n-1)*m2*G/MA,drag=Math.abs(S.v)>.003?Math.sign(S.v)*f:Math.abs(drive)<=f?drive:Math.sign(drive)*f;a=(drive-drag)/effMass;T=Math.max(0,m1*(G-a));description=Math.abs(a)<.005?'Pulley train balanced':a>0?'Effort descends · load rises':'Load descends · effort rises';
+  const n=wheels(),moving=Math.max(1,Math.floor(n/2)),MA=2*moving;drive=G*(m1-m2/MA);effMass=m1+m2/(MA*MA);
+  const bearingLoss=fr*.02*Math.max(0,n-1)*m2*G/MA,drag=Math.abs(S.v)>.003?Math.sign(S.v)*bearingLoss:Math.abs(drive)<=bearingLoss?drive:Math.sign(drive)*bearingLoss;
+  a=(drive-drag)/effMass;T=Math.max(0,m1*(G-a));TL=TR=T;
+  description=Math.abs(a)<.005?'Pulley train balanced':'Effort mass '+(a>0?'descends · load rises':'rises · load descends');
  }
- return {a,T,drive,description,MA:S.mode==='tackle'?2*Math.max(1,Math.floor(wheels()/2)):1};
+ return {a,T,TL,TR,drive,description,MA:S.mode==='tackle'?2*Math.max(1,Math.floor(wheels()/2)):1};
 }
 function update(){
  updateLabels();const p=physics();$('accel').textContent=fmt(Math.abs(p.a));$('velocity').textContent=fmt(Math.abs(S.v));$('tension').textContent=fmt(p.T);$('time').textContent=fmt(S.t);
- $('direction').textContent=p.description;$('explain').textContent='Net driving force: '+fmt(p.drive)+' N · '+( $('friction').checked?'friction enabled':'friction disabled');
+ $('direction').textContent=p.description;
+ $('explain').textContent='Net driving force: '+fmt(p.drive)+' N'+(S.mode==='block'?' · left-rope tension '+fmt(p.TL)+' N · right-rope tension '+fmt(p.TR)+' N':'')+' · '+($('friction').checked?'friction enabled':'friction disabled');
  $('status').textContent=S.run?'▶ Running':Math.abs(S.v)>.001?'Ⅱ Paused':'⏸ Ready';
 }
 function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
@@ -108,13 +114,13 @@ function block(x,y,w,h,text,col=S.color,angle=0){ctx.save();ctx.translate(x,y);c
 function tag(text,x,y){ctx.font='bold 15px Segoe UI';ctx.textAlign='center';ctx.fillStyle='#d8eaf5';ctx.fillText(text,x,y)}
 function drawIncline(){
  const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=132,R=43;
- const apex=[550,205],left=[95,205+455*Math.tan(A)],right=[1005,205+455*Math.tan(B)];
+ const apex=[550,175],left=[95,175+455*Math.tan(A)],right=[1005,175+455*Math.tan(B)];
  // Continuous triangular support: the two track faces share exactly the same apex.
  ctx.fillStyle='#123e5d';ctx.beginPath();ctx.moveTo(left[0],left[1]);ctx.lineTo(apex[0],apex[1]);ctx.lineTo(right[0],right[1]);ctx.lineTo(1005,650);ctx.lineTo(95,650);ctx.closePath();ctx.fill();
  line([left,apex],'#9bd9ed',10);line([apex,right],'#9bd9ed',10);
  const travel=clamp(S.q*68,-125,125),s1=clamp(230+travel,115,365),s2=clamp(230-travel,115,365),u1=[-Math.cos(A),Math.sin(A)],u2=[Math.cos(B),Math.sin(B)],n1=[-Math.sin(A),-Math.cos(A)],n2=[Math.sin(B),-Math.cos(B)],w=60,h=52;
  const c1=[apex[0]+u1[0]*s1+n1[0]*h/2,apex[1]+u1[1]*s1+n1[1]*h/2],c2=[apex[0]+u2[0]*s2+n2[0]*h/2,apex[1]+u2[1]*s2+n2[1]*h/2];
- const anchor1=[c1[0]+u1[0]*12,c1[1]+u1[1]*12],anchor2=[c2[0]+u2[0]*12,c2[1]+u2[1]*12];
+ const anchor1=[c1[0]-u1[0]*w*.42+n1[0]*h*.42,c1[1]-u1[1]*w*.42+n1[1]*h*.42],anchor2=[c2[0]-u2[0]*w*.42+n2[0]*h*.42,c2[1]-u2[1]*w*.42+n2[1]*h*.42];
  const tangent=(P,side)=>{let dx=P[0]-cx,dy=P[1]-cy,d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(R/d,-1,1)),a=phi+(side?off:-off);return [cx+R*Math.cos(a),cy+R*Math.sin(a),a]};
  const t1=tangent(anchor1,1),t2=tangent(anchor2,0);
  // Draw wheel behind rope; rope is one unbroken path from block to block.
