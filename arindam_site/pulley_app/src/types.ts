@@ -2,8 +2,6 @@ export type SimulationMode =
   | 'standard' 
   | 'double_atwood'
   | 'table_2pulley'
-  | 'double_incline'
-  | 'inclined'
   | 'block_tackle_21'
   | 'simple_41'
   | 'compound_61'
