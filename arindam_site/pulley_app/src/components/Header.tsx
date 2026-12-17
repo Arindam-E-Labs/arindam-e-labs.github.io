@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Pause, RotateCcw, SkipForward, Sparkles, Gauge, Sun, Moon } from 'lucide-react';
+import { Play, Pause, RotateCcw, SkipForward, Gauge, Sun, Moon } from 'lucide-react';
 import { SimulationState, PresetScenario, DisplayOptions } from '../types';
 
 interface HeaderProps {
@@ -50,37 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Preset Scenario Selector Bar */}
-      <div className={`hidden lg:flex items-center gap-1 p-1 rounded-lg border ${
-        isLight ? 'bg-[#F1F5F9] border-[#CBD5E1]' : 'bg-[#1A1E27] border-[#2A303A]'
-      }`}>
-        <span className={`text-[10px] px-2 font-mono flex items-center gap-1 font-semibold ${isLight ? 'text-[#64748B]' : 'text-[#A9B2BC]'}`}>
-          <Sparkles className={`w-3 h-3 ${isLight ? 'text-[#0284C7]' : 'text-[#00F2FE]'}`} /> PRESETS:
-        </span>
-        {presets.map((p) => {
-          const isActive = selectedPresetId === p.id;
-          return (
-            <button
-              key={p.id}
-              onClick={() => onSelectPreset(p)}
-              className={`text-[11px] px-2.5 py-1 rounded-md transition-all font-bold ${
-                isActive
-                  ? isLight
-                    ? 'bg-[#0284C7] text-white shadow-sm'
-                    : 'bg-[#00F2FE]/20 text-[#00F2FE] border border-[#00F2FE]/50 shadow-[0_0_8px_rgba(0,242,254,0.2)]'
-                  : isLight
-                  ? 'text-[#475569] hover:bg-[#E2E8F0]'
-                  : 'text-[#A9B2BC] hover:text-[#D5DDE6] hover:bg-[#2A303A]/50'
-              }`}
-              title={p.description}
-            >
-              {p.name}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Quick Controls & Theme Toggle */}
+            {/* Quick Controls & Theme Toggle */}
       <div className="flex items-center gap-2 md:gap-3">
         {/* Bright Theme Toggle */}
         {onChangeDisplay && (
