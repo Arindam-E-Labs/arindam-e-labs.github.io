@@ -182,7 +182,7 @@ function drawTackle(){
   if(i+1<pairs)rope([[fx[i]-R,topY],[mx[i+1]-R,lowerY]]);
  }
  const effortX=fx[pairs-1]-R;
- const effortY=topY+258+clamp(S.q*38,-75,75);
+ const effortY=topY+258+clamp(S.q*38,-120,120);
  rope([[effortX,topY],[effortX,effortY-26]]);
  block(550,lowerY+R+72,94,62,'LOAD','#efa34b');
  block(effortX,effortY,58,52,'m₁',S.color);
