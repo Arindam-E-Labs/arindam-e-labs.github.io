@@ -1,0 +1,34 @@
+name: Build Arindam E-Labs pulley simulator
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arindam_site/pulley_app/**'
+      - '.github/workflows/build-pulley-simulator.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: arindam_site/pulley_app
+        run: npm install --no-audit --no-fund
+      - name: Build static simulator
+        working-directory: arindam_site/pulley_app
+        run: npm run build
+      - name: Publish generated files into the Pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arindam_site/app
+          if git diff --cached --quiet; then
+            echo "No generated changes."
+          else
+            git commit -m "Build Arindam E-Labs pulley simulator"
+            git push
+          fi
