@@ -190,9 +190,12 @@ function draw(){
 function reset(){cancelAnimationFrame(S.raf);stopSound();S.q=0;S.v=0;S.rot=0;S.t=0;S.run=false;update();draw()}
 function frame(now){
  if(!S.run)return;let dt=Math.min((now-S.last)/1000||0,.035);S.last=now;let p=physics(),remaining=dt*val('speed');
- while(remaining>0){let step=Math.min(remaining,1/180);S.v+=p.a*step;S.q+=S.v*step;S.rot+=S.v*step*68/29;S.t+=step;remaining-=step;
- if(Math.abs(S.q)>2.2){S.q=Math.sign(S.q)*2.2;S.v=0;S.run=false;break}
- if(Math.abs(S.v)<.0005&&Math.abs(p.a)<.0005){S.v=0;S.run=false;break}}
+ const pxPerUnit=S.mode==='block'?55:68,wheelRadius=S.mode==='incline'?43:S.mode==='block'?35:29,limit=S.mode==='incline'?125/68:S.mode==='block'?115/55:2.2;
+ while(remaining>0){
+  const step=Math.min(remaining,1/180);S.v+=p.a*step;S.q+=S.v*step;S.rot+=S.v*step*pxPerUnit/wheelRadius;S.t+=step;remaining-=step;
+  if(Math.abs(S.q)>=limit){S.q=Math.sign(S.q)*limit;S.v=0;S.run=false;break}
+  if(Math.abs(S.v)<.0005&&Math.abs(p.a)<.0005){S.v=0;S.run=false;break}
+ }
  update();draw();soundTick();if(S.run)S.raf=requestAnimationFrame(frame);else stopSound();
 }
 function startSound(){
@@ -203,7 +206,8 @@ function clickSound(){
 }
 function soundTick(){
  if(!S.run)return;const speed=Math.abs(S.v);if(speed<.012)return;
- const rate=Math.abs(S.v)*68/43,interval=clamp(.45/Math.max(.25,rate),.13,.65),now=performance.now()/1000;
+ const pxPerUnit=S.mode==='block'?55:68,wheelRadius=S.mode==='incline'?43:S.mode==='block'?35:29;
+ const rate=speed*pxPerUnit/wheelRadius,interval=clamp(.45/Math.max(.25,rate),.13,.65),now=performance.now()/1000;
  if(!S.next||now>=S.next){clickSound();S.next=now+interval}
 }
 function stopSound(){S.next=0;if(S.soundVoices){for(const v of S.soundVoices){try{v.pause();v.currentTime=0}catch(e){}}S.soundVoices=[]}}
