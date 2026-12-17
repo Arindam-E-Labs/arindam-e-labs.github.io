@@ -606,29 +606,9 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
         }
       }
 
-      // Seat the wheel halfway into the ramp: draw it above the platform,
-      // then repaint only the platform area below the wheel centre over its lower half.
-      if (!isAtwood) {
-        drawPulleyWheel(ctx, apexX, pulleyCenterY, R, (y1 * pxlPerMeter) / R);
-        const logicalCanvasWidth = ctx.canvas.width / (window.devicePixelRatio || 1);
-        const logicalCanvasHeight = ctx.canvas.height / (window.devicePixelRatio || 1);
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, pulleyCenterY, logicalCanvasWidth, logicalCanvasHeight - pulleyCenterY);
-        ctx.clip();
-        ctx.beginPath();
-        ctx.moveTo(leftBotX, groundY);
-        ctx.lineTo(leftTopX, leftTopY);
-        ctx.lineTo(rightTopX, rightTopY);
-        ctx.lineTo(rightBotX, groundY);
-        ctx.closePath();
-        const lowerRampGrad = ctx.createLinearGradient(leftTopX, leftTopY, rightBotX, groundY);
-        lowerRampGrad.addColorStop(0, isLight ? '#E0F2FE' : '#1E293B');
-        lowerRampGrad.addColorStop(1, isLight ? '#BAE6FD' : '#0F172A');
-        ctx.fillStyle = lowerRampGrad;
-        ctx.fill();
-        ctx.restore();
-      }
+      // Match the three-mass track: draw the wheel on top of the support,
+      // so its rim remains visible instead of being painted over by the ramp.
+      drawPulleyWheel(ctx, apexX, pulleyCenterY, R, (y1 * pxlPerMeter) / R, 'Apex Pulley');
 
       // Angle Arc Curves & Badges
       const baseArcRadius = 50;
