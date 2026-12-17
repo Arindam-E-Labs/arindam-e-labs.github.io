@@ -610,9 +610,11 @@ export const CanvasArea: React.FC<CanvasAreaProps> = ({
       // then repaint only the platform area below the wheel centre over its lower half.
       if (!isAtwood) {
         drawPulleyWheel(ctx, apexX, pulleyCenterY, R, (y1 * pxlPerMeter) / R);
+        const logicalCanvasWidth = ctx.canvas.width / (window.devicePixelRatio || 1);
+        const logicalCanvasHeight = ctx.canvas.height / (window.devicePixelRatio || 1);
         ctx.save();
         ctx.beginPath();
-        ctx.rect(0, pulleyCenterY, canvasWidth, canvasHeight - pulleyCenterY);
+        ctx.rect(0, pulleyCenterY, logicalCanvasWidth, logicalCanvasHeight - pulleyCenterY);
         ctx.clip();
         ctx.beginPath();
         ctx.moveTo(leftBotX, groundY);
