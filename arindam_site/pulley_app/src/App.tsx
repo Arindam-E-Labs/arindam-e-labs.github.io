@@ -6,7 +6,7 @@ import { KinematicsGraph } from './components/KinematicsGraph';
 import { PhysicsParams, SimulationState, DisplayOptions, PresetScenario, DataPoint, SimulationMode } from './types';
 
 const PRESETS: PresetScenario[] = [
- {id:'table_2pulley',name:'Three-mass tilting track',description:'A block on a tilting track connected to two hanging masses by independent ropes.',m1:4,m2:1,m3:2,mPulley:.5,friction:.02,surfaceFriction:.25,inclineAngle:0,inclineAngle2:0,gravity:9.81,mode:'table_2pulley'},
+ {id:'table_2pulley',name:'Three-mass tilting track',description:'A block on a tilting track connected to two hanging masses by independent ropes.',m1:4,m2:1,m3:2,mPulley:.5,friction:.02,surfaceFriction:.25,inclineAngle:0,gravity:9.81,mode:'table_2pulley'},
 ];
 
 export default function App() {
@@ -24,7 +24,6 @@ export default function App() {
     surfaceFriction1: 0.10,
     surfaceFriction2: 0.15,
     inclineAngle: 0,
-    inclineAngle2: 0,
     gravity: 9.81,
     ropeLength: 6.0,
   });
@@ -331,7 +330,7 @@ export default function App() {
 
   const handleSelectPreset = (preset: PresetScenario) => {
     setSelectedPresetId(preset.id);
-    setParams(prev=>({...prev,m1:preset.m1,m2:preset.m2,m3:preset.m3??prev.m3,mPulley:preset.mPulley,friction:preset.friction,surfaceFriction:preset.surfaceFriction??0,surfaceFriction1:preset.surfaceFriction1??preset.surfaceFriction??0,surfaceFriction2:preset.surfaceFriction2??preset.surfaceFriction??0,inclineAngle:preset.inclineAngle,inclineAngle2:preset.inclineAngle2??0,gravity:preset.gravity}));
+    setParams(prev=>({...prev,m1:preset.m1,m2:preset.m2,m3:preset.m3??prev.m3,mPulley:preset.mPulley,friction:preset.friction,surfaceFriction:preset.surfaceFriction??0,inclineAngle:preset.inclineAngle,gravity:preset.gravity}));
     setState(prev=>({...prev,y1:2,y2:2,y3:2,v:0,time:0,isRunning:false,mode:preset.mode,mechanicalAdvantage:getMechanicalAdvantage(preset.mode),status:'IDLE'}));
     setTelemetry([]);
   };
