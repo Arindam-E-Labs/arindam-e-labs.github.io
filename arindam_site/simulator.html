@@ -133,19 +133,29 @@ function drawIncline(){
 }
 function drawPlatform(){
  const a=val('angle1')*Math.PI/180,leftX=265,rightX=835,midX=550,baseY=385,R=35;
- const ux=Math.cos(a),uy=-Math.sin(a),shift=clamp(S.q*55,-115,115);
- const surf=x=>baseY-(x-midX)*Math.tan(a),yL=surf(leftX),yR=surf(rightX);
- // Raised, rigid track stays fixed; only the centre block and hanging masses translate.
- ctx.fillStyle='#143d59';ctx.beginPath();ctx.moveTo(leftX,yL);ctx.lineTo(rightX,yR);ctx.lineTo(rightX,yR+150);ctx.lineTo(leftX,yL+150);ctx.closePath();ctx.fill();line([[leftX,yL],[rightX,yR]],'#9bd9ed',10);
- const cL=[leftX,yL-R],cR=[rightX,yR-R];wheel(cL[0],cL[1],R,-S.rot);wheel(cR[0],cR[1],R,-S.rot);
- const bx=midX+shift*ux,by=baseY-shift*Math.sin(a),bw=78,bh=56,topY=by-bh;
- const pL=[bx-bw/2,topY+12],pR=[bx+bw/2,topY+12];
- // Each independent rope is straight, tangent to its own fixed sheave, then vertical.
- const tang=(P,C,side)=>{let dx=P[0]-C[0],dy=P[1]-C[1],d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(R/d,-1,1)),ang=phi+(side?off:-off);return [C[0]+R*Math.cos(ang),C[1]+R*Math.sin(ang),ang]};
- const tL=tang(pL,cL,1),tR=tang(pR,cR,0);
- line([pL,[tL[0],tL[1]]],'#f7d75c',2.4);ctx.beginPath();ctx.arc(cL[0],cL[1],R,tL[2],Math.PI/2,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.4;ctx.stroke();line([[leftX,yL],[leftX,yL+150-shift]],'#f7d75c',2.4);
- line([pR,[tR[0],tR[1]]],'#f7d75c',2.4);ctx.beginPath();ctx.arc(cR[0],cR[1],R,tR[2],Math.PI/2,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.4;ctx.stroke();line([[rightX,yR],[rightX,yR+150+shift]],'#f7d75c',2.4);
- block(bx,by-bh/2,bw,bh,'m₂','#a99af0',-a);block(leftX,yL+178-shift,58,52,'m₁',S.color);block(rightX,yR+178+shift,58,52,'m₃','#62c6e8');
+ const ux=Math.cos(a),uy=-Math.sin(a),nx=-Math.sin(a),ny=-Math.cos(a);
+ const shift=clamp(S.q*55,-105,105);
+ const surf=x=>baseY-(x-midX)*Math.tan(a);
+ const E1=[leftX,surf(leftX)],E2=[rightX,surf(rightX)];
+ const C1=[E1[0]+nx*R,E1[1]+ny*R],C2=[E2[0]+nx*R,E2[1]+ny*R];
+ const bx=midX+shift*ux,by=baseY+shift*uy,bw=78,bh=56;
+ const pL=[bx-ux*bw/2,by-uy*bw/2],pR=[bx+ux*bw/2,by+uy*bw/2];
+ const center=[bx+nx*bh/2,by+ny*bh/2];
+ const leftSide=[C1[0]-R,C1[1]],rightSide=[C2[0]+R,C2[1]];
+ const y1=leftSide[1]+154-shift,y3=rightSide[1]+154+shift;
+ ctx.fillStyle='#143d59';ctx.beginPath();ctx.moveTo(leftX,E1[1]);ctx.lineTo(rightX,E2[1]);ctx.lineTo(rightX,E2[1]+145);ctx.lineTo(leftX,E1[1]+145);ctx.closePath();ctx.fill();
+ line([[leftX,E1[1]],[rightX,E2[1]]],'#a9dff0',8);
+ wheel(C1[0],C1[1],R,-S.rot);wheel(C2[0],C2[1],R,S.rot);
+ line([E1,pL],'#f7d75c',2.1);line([pR,E2],'#f7d75c',2.1);
+ const a1=Math.atan2(E1[1]-C1[1],E1[0]-C1[0]);
+ ctx.beginPath();ctx.arc(C1[0],C1[1],R,a1,Math.PI,false);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.1;ctx.stroke();
+ line([leftSide,[leftSide[0],y1-27]],'#f7d75c',2.1);
+ const a2=Math.atan2(E2[1]-C2[1],E2[0]-C2[0]);
+ ctx.beginPath();ctx.arc(C2[0],C2[1],R,a2,0,true);ctx.strokeStyle='#f7d75c';ctx.lineWidth=2.1;ctx.stroke();
+ line([rightSide,[rightSide[0],y3-27]],'#f7d75c',2.1);
+ block(center[0],center[1],bw,bh,'m₂','#a99af0',-a);
+ block(leftSide[0],y1,58,52,'m₁',S.color);
+ block(rightSide[0],y3,58,52,'m₃','#62c6e8');
  tag('Rigid tilting track · '+val('angle1')+'° · two independent ropes',550,65);
 }
 function drawTackle(){
@@ -192,11 +202,11 @@ function frame(now){
  update();draw();soundTick();if(S.run)S.raf=requestAnimationFrame(frame);else stopSound();
 }
 function startSound(){
- try{if(!S.dialAudio){S.dialAudio=new Audio('https://sfxmint.com/dl/ui-click-83.mp3');S.dialAudio.preload='auto';S.dialAudio.volume=.065}S.next=0}catch(e){S.dialAudio=null}
+ try{if(!S.dialAudio){S.dialAudio=new Audio('https://sfxmint.com/dl/ui-click-83.mp3');S.dialAudio.preload='auto';S.dialAudio.volume=.028}S.next=0}catch(e){S.dialAudio=null}
 }
 function clickSound(rate){
- if(!S.dialAudio||!S.dialAudio.paused)return;
- try{S.dialAudio.currentTime=0;S.dialAudio.playbackRate=clamp(rate,.85,1.6);S.dialAudio.play().catch(()=>{})}catch(e){}
+ if(!S.dialAudio)return;
+ try{S.dialAudio.currentTime=0;S.dialAudio.playbackRate=clamp(rate,.85,1.15);S.dialAudio.play().catch(()=>{})}catch(e){}
 }
 function soundTick(){
  if(!S.run)return;const speed=Math.abs(S.v);if(speed<.012)return;
