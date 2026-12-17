@@ -8,7 +8,6 @@ import { PhysicsParams, SimulationState, DisplayOptions, PresetScenario, DataPoi
 const PRESETS: PresetScenario[] = [
  {id:'double_incline',name:'Two-mass inclined system',description:'Two blocks on opposing inclined tracks connected over a fixed pulley.',m1:8,m2:12,m3:5,mPulley:.8,friction:.02,surfaceFriction:.12,surfaceFriction1:.12,surfaceFriction2:.12,inclineAngle:30,inclineAngle2:45,gravity:9.81,mode:'double_incline'},
  {id:'table_2pulley',name:'Three-mass tilting track',description:'A block on a tilting track connected to two hanging masses by independent ropes.',m1:4,m2:1,m3:2,mPulley:.5,friction:.02,surfaceFriction:.25,inclineAngle:0,inclineAngle2:0,gravity:9.81,mode:'table_2pulley'},
- {id:'block_tackle_21',name:'Adjustable block & tackle',description:'Choose 2:1, 4:1, 6:1 or 7:1 pulley arrangements.',m1:2,m2:20,m3:0,mPulley:.35,friction:.01,surfaceFriction:0,inclineAngle:0,inclineAngle2:0,gravity:9.81,mode:'block_tackle_21'},
 ];
 
 export default function App() {
