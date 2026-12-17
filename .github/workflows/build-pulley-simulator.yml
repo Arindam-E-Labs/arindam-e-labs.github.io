@@ -29,7 +29,7 @@ jobs:
       - name: Start production preview
         working-directory: arindam_site/pulley_app
         run: npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/pulley-preview.log 2>&1 &
-      - name: Test all three simulator modes in Chromium
+      - name: Test active simulator in Chromium
         working-directory: arindam_site/pulley_app
         run: npm run test:browser
       - name: Upload browser screenshot
