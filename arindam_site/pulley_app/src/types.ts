@@ -21,7 +21,6 @@ export interface PresetScenario {
   friction: number;
   surfaceFriction?: number;
   inclineAngle: number;
-  inclineAngle2?: number;
   gravity: number;
   mode: SimulationMode;
 }
@@ -36,10 +35,7 @@ export interface PhysicsParams {
   pulleyRadius: number; // Pulley radius in meters (default 0.15m)
   friction: number; // Pulley axle friction coefficient
   surfaceFriction: number; // Surface friction coefficient (tables/ramps)
-  surfaceFriction1: number; // Left ramp friction coefficient (mu1)
-  surfaceFriction2: number; // Right ramp friction coefficient (mu2)
   inclineAngle: number; // Left incline angle in degrees (0 to 90)
-  inclineAngle2: number; // Right incline angle in degrees (0 to 90)
   gravity: number; // Gravitational acceleration m/s^2
   ropeLength: number; // Total rope length in meters
 }
