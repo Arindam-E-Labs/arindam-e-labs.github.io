@@ -63,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const isThreeMass = state.mode === 'table_2pulley';
+  const isThreeMass = state.mode === 'table_2pulley' || state.mode === 'double_incline';
   const hasSurfaceFriction = state.mode === 'table_2pulley' || state.mode === 'double_incline';
 
   return (
