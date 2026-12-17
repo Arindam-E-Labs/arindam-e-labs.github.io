@@ -89,9 +89,9 @@ function physics(){
   const TL=Math.max(0,m1*(G+a)),TR=Math.max(0,m3*(G-a));T=(TL+TR)/2;
   description=Math.abs(a)<.005?'Static friction holds the centre block':a>0?'Centre block moves right · right mass descends':'Centre block moves left · left mass descends';
  }else{
-  const n=wheels(),movable=Math.max(1,Math.floor(n/2)),MA=2*movable;
+  const n=wheels(),movable=n===1?1:Math.floor(n/2),MA=n===1?1:2*movable;
   drive=m1*G-m2*G/MA;effMass=m1+m2/(MA*MA);
-  const bearingDrag=fr*.035*n*m2*G/MA,resist=bearingDrag,drag=Math.abs(S.v)>.002?Math.sign(S.v)*resist:Math.abs(drive)<=resist?drive:Math.sign(drive)*resist;
+  const bearingDrag=fr*.035*Math.max(0,n-1)*m2*G/MA,resist=bearingDrag,drag=Math.abs(S.v)>.002?Math.sign(S.v)*resist:Math.abs(drive)<=resist?drive:Math.sign(drive)*resist;
   a=(drive-drag)/effMass;T=Math.max(0,m1*(G-a));
   description=Math.abs(a)<.005?'System is in static balance':a>0?'Effort mass descends · load rises':'Load descends · effort mass rises';
  }
@@ -117,32 +117,26 @@ function block(x,y,w,h,text,col=S.color,angle=0){ctx.save();ctx.translate(x,y);c
 function tag(text,x,y){ctx.font='bold 15px Segoe UI';ctx.textAlign='center';ctx.fillStyle='#d8eaf5';ctx.fillText(text,x,y)}
 function drawIncline(){
  const A=val('angle1')*Math.PI/180,B=val('angle2')*Math.PI/180,cx=550,cy=178,R=42,travel=clamp(S.q*34,-120,120);
- const tL=[cx-R*.72,cy+R*.69],tR=[cx+R*.72,cy+R*.69];
- const len=470,le=[tL[0]-len*Math.cos(A),tL[1]+len*Math.sin(A)],re=[tR[0]+len*Math.cos(B),tR[1]+len*Math.sin(B)];
+ const tL=[cx-R*.72,cy+R*.69],tR=[cx+R*.72,cy+R*.69],len=470;
+ const le=[tL[0]-len*Math.cos(A),tL[1]+len*Math.sin(A)],re=[tR[0]+len*Math.cos(B),tR[1]+len*Math.sin(B)];
  ctx.fillStyle='#17496b';ctx.beginPath();ctx.moveTo(tL[0],tL[1]);ctx.lineTo(le[0],le[1]);ctx.lineTo(le[0],625);ctx.lineTo(tL[0],625);ctx.closePath();ctx.fill();
  ctx.beginPath();ctx.moveTo(tR[0],tR[1]);ctx.lineTo(re[0],re[1]);ctx.lineTo(re[0],625);ctx.lineTo(tR[0],625);ctx.closePath();ctx.fill();
  line([tL,le],'#a5dced',9);line([tR,re],'#a5dced',9);
  const d1=clamp(220+travel,100,355),d2=clamp(220-travel,100,355),w=58,h=50;
- const p1=[tL[0]-d1*Math.cos(A),tL[1]+d1*Math.sin(A)],p2=[tR[0]+d2*Math.cos(B),tR[1]+d2*Math.sin(B)];
- const a1=[p1[0]+Math.cos(A)*w*.43,p1[1]-Math.sin(A)*w*.43],a2=[p2[0]-Math.cos(B)*w*.43,p2[1]-Math.sin(B)*w*.43];
- line([a1,tL],'#ffe45c',2.4);line([tL,tR],'#ffe45c',2.4);
- ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*.75,Math.PI*.25,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.4;ctx.stroke();
- line([tR,a2],'#ffe45c',2.4);
+ const u1=[-Math.cos(A),Math.sin(A)],n1=[-Math.sin(A),-Math.cos(A)],u2=[Math.cos(B),Math.sin(B)],n2=[Math.sin(B),-Math.cos(B)];
+ const p1=[tL[0]+u1[0]*d1+n1[0]*h/2,tL[1]+u1[1]*d1+n1[1]*h/2],p2=[tR[0]+u2[0]*d2+n2[0]*h/2,tR[1]+u2[1]*d2+n2[1]*h/2];
+ const a1=[p1[0]+Math.cos(A)*w/2-Math.sin(A)*h/2,p1[1]-Math.sin(A)*w/2-Math.cos(A)*h/2],a2=[p2[0]-Math.cos(B)*w/2+Math.sin(B)*h/2,p2[1]-Math.sin(B)*w/2-Math.cos(B)*h/2];
+ line([a1,tL],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cx,cy,R,Math.PI*.75,Math.PI*.25,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([tR,a2],'#ffe45c',2.3);
  wheel(cx,cy,R,-S.q/R);block(p1[0],p1[1],w,h,'m₁',S.color,-A);block(p2[0],p2[1],w,h,'m₂','#9c8be9',B);
  tag('θ₁ '+val('angle1')+'°',le[0]+80,590);tag('θ₂ '+val('angle2')+'°',re[0]-80,590);tag('One taut rope · grooved sheave',550,70);
 }
 function drawPlatform(){
- const alpha=val('angle1')*Math.PI/180,L=560,leftX=270,rightX=830,baseY=360,ux=Math.cos(alpha),uy=-Math.sin(alpha),downX=Math.sin(alpha),downY=Math.cos(alpha),shift=clamp(S.q*28,-95,95);
- const surfaceY=x=>baseY-(x-550)*Math.tan(alpha);
- const yL=surfaceY(leftX),yR=surfaceY(rightX),R=34;
- line([[leftX,yL],[rightX,yR]],'#9bd9ed',11);
- line([[leftX,yL],[leftX,yL+110],[rightX,yR+110],[rightX,yR]],'#45677c',5);
+ const alpha=val('angle1')*Math.PI/180,leftX=270,rightX=830,baseY=360,ux=Math.cos(alpha),uy=-Math.sin(alpha),downX=Math.sin(alpha),downY=Math.cos(alpha),shift=clamp(S.q*28,-95,95),surfaceY=x=>baseY-(x-550)*Math.tan(alpha),yL=surfaceY(leftX),yR=surfaceY(rightX),R=34;
+ line([[leftX,yL],[rightX,yR]],'#9bd9ed',11);line([[leftX,yL],[leftX,yL+110],[rightX,yR+110],[rightX,yR]],'#45677c',5);
  const cL=[leftX,yL-R-3],cR=[rightX,yR-R-3];wheel(cL[0],cL[1],R,-S.q/R);wheel(cR[0],cR[1],R,S.q/R);
- const bx=550+shift*ux,by=baseY+shift*uy,blockW=76,blockH=58;
- const center=[bx+downX*blockH/2,by+downY*blockH/2];
- const leftAttach=[center[0]-ux*blockW/2-downX*blockH/2,center[1]-uy*blockW/2-downY*blockH/2];
- const rightAttach=[center[0]+ux*blockW/2-downX*blockH/2,center[1]+uy*blockW/2-downY*blockH/2];
- const tangent=(P,C,r,target)=>{const dx=P[0]-C[0],dy=P[1]-C[1],d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(r/d,-1,1));const a=phi+(Math.abs(phi+off-target)<Math.abs(phi-off-target)?off:-off);return [C[0]+r*Math.cos(a),C[1]+r*Math.sin(a),a]};
+ const bx=550+shift*ux,by=baseY+shift*uy,blockW=76,blockH=58,center=[bx+downX*blockH/2,by+downY*blockH/2];
+ const leftAttach=[center[0]-ux*blockW/2,center[1]-uy*blockW/2],rightAttach=[center[0]+ux*blockW/2,center[1]+uy*blockW/2];
+ const tangent=(P,C,r,target)=>{const dx=P[0]-C[0],dy=P[1]-C[1],d=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),off=Math.acos(clamp(r/d,-1,1)),a1=phi+off,a2=phi-off,a=Math.abs(a1-target)<Math.abs(a2-target)?a1:a2;return [C[0]+r*Math.cos(a),C[1]+r*Math.sin(a),a]};
  const tl=tangent(leftAttach,cL,R,.65),tr=tangent(rightAttach,cR,R,2.49);
  line([leftAttach,[tl[0],tl[1]]],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cL[0],cL[1],R,tl[2],Math.PI/2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([[cL[0],cL[1]+R],[cL[0],yL+175-shift]],'#ffe45c',2.3);
  line([rightAttach,[tr[0],tr[1]]],'#ffe45c',2.3);ctx.beginPath();ctx.arc(cR[0],cR[1],R,tr[2],Math.PI/2,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();line([[cR[0],cR[1]+R],[cR[0],yR+175+shift]],'#ffe45c',2.3);
@@ -151,27 +145,32 @@ function drawPlatform(){
  tag('Fixed tilting track · '+val('angle1')+'°',550,105);tag('Two separate ropes · opposite hanging motion',550,625);
 }
 function drawTackle(){
- const n=wheels(),moving=Math.max(1,Math.floor(n/2)),fixed=Math.max(1,Math.ceil(n/2)),R=31,top=145,lower=365+clamp(S.q*18,-65,65)/Math.max(1,2*moving),pitch=105;
- const start=550-((moving-1)*pitch)/2,moveX=Array.from({length:moving},(_,i)=>start+i*pitch),fixStart=550-((fixed-1)*pitch)/2,fixX=Array.from({length:fixed},(_,i)=>fixStart+i*pitch);
+ const n=wheels(),R=31,top=145;
+ if(n===1){
+  const cx=550,cy=150,left= cx-150,right=cx+150,travel=clamp(S.q*25,-90,90);
+  line([[left,cy],[left,cy+270-travel]],'#ffe45c',2.3);line([[right,cy],[right,cy+270+travel]],'#ffe45c',2.3);
+  wheel(cx,cy,R,-S.q/R);block(left,cy+300-travel,60,52,'LOAD','#efa34b');block(right,cy+300+travel,60,52,'m₁',S.color);
+  tag('One fixed pulley · ideal MA 1',550,565);tag('Equal rope travel on both sides',550,603);return;
+ }
+ const moving=Math.floor(n/2),fixed=Math.ceil(n/2),MA=2*moving,lower=365-clamp(S.q*18,-65,65)/MA,pitch=105;
+ const moveX=Array.from({length:moving},(_,i)=>550-((moving-1)*pitch)/2+i*pitch),fixX=Array.from({length:fixed},(_,i)=>550-((fixed-1)*pitch)/2+i*pitch);
  const anchorX=moveX[0]-R,freeX=fixX[fixed-1]+R;
- // Upper fixed block and lower moving block are distinct rigid assemblies.
  line([[300,95],[800,95]],'#7898a9',8);line([[moveX[0]-R-12,lower+R+38],[moveX[moving-1]+R+12,lower+R+38]],'#7898a9',8);
- let prev=[anchorX,top-45];line([prev,[moveX[0]-R,lower]],'#ffe45c',2.3);
+ line([[anchorX,top-45],[moveX[0]-R,lower]],'#ffe45c',2.3);
  for(let i=0;i<moving;i++){
-  const mx=moveX[i],left=[mx-R,lower],right=[mx+R,lower];ctx.beginPath();ctx.arc(mx,lower,R,Math.PI,0,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();
-  wheel(mx,lower,R,-S.q/(R*Math.max(1,2*moving)));
-  const fx=fixX[i],fl=[fx-R,top],fr=[fx+R,top];line([right,fl],'#ffe45c',2.3);
-  ctx.beginPath();ctx.arc(fx,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(fx,top,R,S.q/(R*Math.max(1,2*moving)));
-  if(i<moving-1){line([fr,[moveX[i+1]-R,lower]],'#ffe45c',2.3)}
+  const mx=moveX[i],fx=fixX[i];ctx.beginPath();ctx.arc(mx,lower,R,Math.PI,0,true);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(mx,lower,R,-S.q/(R*MA));
+  line([[mx+R,lower],[fx-R,top]],'#ffe45c',2.3);
+  ctx.beginPath();ctx.arc(fx,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(fx,top,R,S.q/(R*MA));
+  if(i<moving-1)line([[fx+R,top],[moveX[i+1]-R,lower]],'#ffe45c',2.3);
  }
  if(fixed>moving){
-  const last=[fixX[fixed-1]-R,top];line([[fixX[moving-1]+R,top],last],'#ffe45c',2.3);
-  ctx.beginPath();ctx.arc(fixX[fixed-1],top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(fixX[fixed-1],top,R,S.q/(R*Math.max(1,2*moving)));
+  const last=fixX[fixed-1];line([[fixX[moving-1]+R,top],[last-R,top]],'#ffe45c',2.3);
+  ctx.beginPath();ctx.arc(last,top,R,Math.PI,Math.PI*2,false);ctx.strokeStyle='#ffe45c';ctx.lineWidth=2.3;ctx.stroke();wheel(last,top,R,S.q/(R*MA));
  }
- line([[freeX,top],[freeX,top+260+clamp(S.q*1.5,-45,45)]],'#ffe45c',2.3);
- const loadY=lower+R+90;block(550,loadY+clamp(S.q*18,-65,65)/Math.max(1,2*moving),92,64,'LOAD','#efa34b');
- block(freeX,top+290+clamp(S.q*1.5,-45,45),58,50,'m₁',S.color);
- tag(n+' sheaves · '+moving+' moving · '+fixed+' fixed',550,565);tag('Supporting rope parts / ideal MA: '+(2*moving),550,603);
+ const loadY=lower+R+90,effortY=top+290+clamp(S.q*1.5,-45,45);
+ line([[freeX,top],[freeX,effortY-25]],'#ffe45c',2.3);line([[550,lower+R+38],[550,loadY-32]],'#7898a9',5);
+ block(550,loadY,92,64,'LOAD','#efa34b');block(freeX,effortY,58,50,'m₁',S.color);
+ tag(n+' sheaves · '+moving+' moving · '+fixed+' fixed',550,565);tag('Supporting rope parts / ideal MA: '+MA,550,603);
 }
 function draw(){
  const c=ctx;c.clearRect(0,0,1100,680);
