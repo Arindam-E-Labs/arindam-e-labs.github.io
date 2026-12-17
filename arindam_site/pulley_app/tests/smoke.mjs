@@ -23,7 +23,7 @@ try {
   await arrangement.selectOption('compound_61');
   if (await arrangement.inputValue() !== 'compound_61') throw new Error('Pulley arrangement selector did not change to 6:1');
 
-  await page.getByRole('button', { name: /Two-mass incline/i }).click();
+  await page.getByRole('button', { name: /Two-mass incline/i }).last().click();
   const before = await canvas.evaluate(el => el.toDataURL());
   await page.getByText('RUN SIMULATION', { exact: true }).click();
   await page.waitForTimeout(700);
