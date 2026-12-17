@@ -12,6 +12,11 @@ try {
   await page.getByText('THREE-MASS TILTING TRACK LAB').waitFor();
   await page.getByText('Tilting-track system', { exact: true }).waitFor();
   await page.getByText('Active simulation', { exact: true }).waitFor();
+  const tiltSlider = page.getByText('Raised track tilt (θ)').locator('xpath=../..').locator('input[type="range"]');
+  await tiltSlider.waitFor();
+  if (await tiltSlider.inputValue() !== '0') throw new Error('Track tilt must start at 0 degrees');
+  if (await page.getByRole('button', { name: /^RUN$/i }).count() !== 1) throw new Error('Expected one RUN control in the top toolbar');
+  if (await page.getByRole('button', { name: /RUN SIMULATION/i }).count() !== 0) throw new Error('Duplicate sidebar RUN control is still visible');
 
   if (await page.getByRole('button', { name: /Two-mass incline/i }).count() !== 0) {
     throw new Error('Removed first simulation is still visible');
