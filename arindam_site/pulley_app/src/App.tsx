@@ -6,7 +6,6 @@ import { KinematicsGraph } from './components/KinematicsGraph';
 import { PhysicsParams, SimulationState, DisplayOptions, PresetScenario, DataPoint, SimulationMode } from './types';
 
 const PRESETS: PresetScenario[] = [
- {id:'double_incline',name:'Two-mass inclined system',description:'Two blocks on opposing inclined tracks connected over a fixed pulley.',m1:8,m2:12,m3:5,mPulley:.8,friction:.02,surfaceFriction:.12,surfaceFriction1:.12,surfaceFriction2:.12,inclineAngle:30,inclineAngle2:45,gravity:9.81,mode:'double_incline'},
  {id:'table_2pulley',name:'Three-mass tilting track',description:'A block on a tilting track connected to two hanging masses by independent ropes.',m1:4,m2:1,m3:2,mPulley:.5,friction:.02,surfaceFriction:.25,inclineAngle:0,inclineAngle2:0,gravity:9.81,mode:'table_2pulley'},
 ];
 
@@ -44,7 +43,7 @@ export default function App() {
     time: 0.0,
     isRunning: false,
     timeScale: 1.0,
-    mode: 'double_incline',
+    mode: 'table_2pulley',
     dimension: '2D',
     status: 'IDLE',
   });
@@ -63,7 +62,7 @@ export default function App() {
     theme: 'dark',
   });
 
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('double_incline');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('table_2pulley');
   const [telemetry, setTelemetry] = useState<DataPoint[]>([]);
   const [fps, setFps] = useState<number>(60);
 
@@ -84,7 +83,7 @@ export default function App() {
   const calculatePhysics = useCallback(
     (currentY1: number, currentY2: number, currentY3: number, currentV: number) => {
       const { m1, m2, m3, mPulley, friction, surfaceFriction, inclineAngle, inclineAngle2, gravity } = params;
-      const mode = state.mode === 'double_incline' ? 'table_2pulley' : state.mode;
+      const mode = state.mode;
 
       if (mode === 'double_atwood') {
         // Cascaded Double Atwood System
