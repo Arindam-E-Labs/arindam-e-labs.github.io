@@ -1,5 +1,5 @@
 import React from 'react';
-import { Settings, Eye, Sliders, RefreshCw, Play, Pause, Download, Sun, Moon, Layers } from 'lucide-react';
+import { Eye, Sliders, Download } from 'lucide-react';
 import { PhysicsParams, SimulationState, DisplayOptions } from '../types';
 
 interface SidebarProps {
@@ -386,43 +386,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </label>
       </div>
 
-      {/* 4. RUN / RESET ACTIONS */}
-      <div className="mt-auto space-y-2 pt-2">
+      {/* CSV export only; run and reset are available in the single top toolbar. */}
+      <div className="mt-auto pt-2">
         <button
-          onClick={onTogglePlay}
-          className={`w-full py-2.5 font-black text-xs tracking-wider uppercase rounded-lg transition-all flex items-center justify-center gap-2 shadow-md ${
-            state.isRunning
-              ? 'bg-amber-500 text-white hover:bg-amber-600'
-              : 'bg-[#0284C7] text-white hover:bg-[#0369A1]'
+          onClick={onExportCSV}
+          className={`w-full py-2 border font-bold text-xs uppercase rounded-lg transition-colors flex items-center justify-center gap-1.5 font-mono ${
+            isLight
+              ? 'bg-[#F1F5F9] border-[#CBD5E1] text-[#059669] hover:bg-[#E2E8F0]'
+              : 'border-[#2A303A] text-[#00FF8C] hover:bg-[#2A303A]'
           }`}
         >
-          {state.isRunning ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-          <span>{state.isRunning ? 'PAUSE SIMULATION' : 'RUN SIMULATION'}</span>
+          <Download className="w-3.5 h-3.5" /> CSV DATA
         </button>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={onReset}
-            className={`w-full py-2 border font-bold text-xs uppercase rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
-              isLight
-                ? 'bg-[#F1F5F9] border-[#CBD5E1] text-[#334155] hover:bg-[#E2E8F0]'
-                : 'border-[#2A303A] text-[#D5DDE6] hover:bg-[#2A303A]'
-            }`}
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-[#0284C7]" /> RESET
-          </button>
-
-          <button
-            onClick={onExportCSV}
-            className={`w-full py-2 border font-bold text-xs uppercase rounded-lg transition-colors flex items-center justify-center gap-1.5 font-mono ${
-              isLight
-                ? 'bg-[#F1F5F9] border-[#CBD5E1] text-[#059669] hover:bg-[#E2E8F0]'
-                : 'border-[#2A303A] text-[#00FF8C] hover:bg-[#2A303A]'
-            }`}
-          >
-            <Download className="w-3.5 h-3.5" /> CSV DATA
-          </button>
-        </div>
       </div>
     </aside>
   );
