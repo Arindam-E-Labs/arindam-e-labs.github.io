@@ -1,4 +1,4 @@
-name: Build Arindam E-Labs pulley simulator
+name: Build and browser-test Arindam E-Labs pulley simulator
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +21,21 @@ jobs:
       - name: Build static simulator
         working-directory: arindam_site/pulley_app
         run: npm run build
+      - name: Install Chromium
+        working-directory: arindam_site/pulley_app
+        run: npx playwright install --with-deps chromium
+      - name: Start production preview
+        working-directory: arindam_site/pulley_app
+        run: npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/pulley-preview.log 2>&1 &
+      - name: Test all three simulator modes in Chromium
+        working-directory: arindam_site/pulley_app
+        run: npm run test:browser
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arindam-pulley-browser-smoke
+          path: arindam_site/pulley_app/artifacts/
       - name: Publish generated files into the Pages branch
         run: |
           git config user.name "github-actions[bot]"
