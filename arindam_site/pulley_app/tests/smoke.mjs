@@ -12,6 +12,10 @@ try {
   await page.getByText('THREE-MASS TILTING TRACK LAB').waitFor();
   await page.getByText('Tilting-track system', { exact: true }).waitFor();
   await page.getByText('Active simulation', { exact: true }).waitFor();
+  // The published app must expose exactly one active model, not legacy model selectors.
+  if (await page.getByText(/Two-mass incline|Double Atwood|Standard Atwood/i).count() !== 0) {
+    throw new Error('A legacy simulation model is still visible');
+  }
   const tiltSlider = page.getByText('Raised track tilt (θ)').locator('xpath=../..').locator('input[type="range"]');
   await tiltSlider.waitFor();
   if (await tiltSlider.inputValue() !== '0') throw new Error('Track tilt must start at 0 degrees');
