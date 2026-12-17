@@ -30,7 +30,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const modes: { id: SimulationMode; label: string; ma: string }[] = [
     {id:'double_incline',label:'Two-mass incline',ma:'1 wheel'},
     {id:'table_2pulley',label:'Three-mass track',ma:'2 wheels'},
-    {id:'block_tackle_21',label:'Multi-pulley tackle',ma:'variable'},
   ];
 
   const leftMasses = params.leftMasses || [params.m1];
@@ -85,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </h3>
 
         {/* Multi-pulley mode grid */}
-        <div className={`grid grid-cols-3 p-1 rounded-lg border gap-1 ${
+        <div className={`grid grid-cols-2 p-1 rounded-lg border gap-1 ${
           isLight ? 'bg-[#F1F5F9] border-[#CBD5E1]' : 'bg-[#020617] border-[#334155]'
         }`}>
           {modes.map((m) => {
@@ -113,14 +112,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           })}
         </div>
-        {['block_tackle_21','simple_41','compound_61','mariner_71'].includes(state.mode) && (
-          <div className="mt-2 space-y-1">
-            <label className={`text-[10px] uppercase tracking-wider font-bold ${isLight?'text-[#475569]':'text-[#94A3B8]'}`}>Pulley wheel arrangement</label>
-            <select value={state.mode} onChange={e=>onChangeState({mode:e.target.value as SimulationMode})} className={`w-full rounded-lg border px-3 py-2 text-xs font-bold ${isLight?'bg-white border-[#CBD5E1] text-[#0F172A]':'bg-[#020617] border-[#334155] text-[#E2E8F0]'}`}>
-              <option value="block_tackle_21">2 wheels · 2:1</option><option value="simple_41">3 wheels · 4:1</option><option value="compound_61">4 wheels · 6:1</option><option value="mariner_71">5 wheels · 7:1</option>
-            </select>
-          </div>
-        )}
       </div>
 
       {/* 2. DYNAMIC PARAMETERS */}
