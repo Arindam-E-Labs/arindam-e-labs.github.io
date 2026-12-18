@@ -96,6 +96,20 @@ body[data-theme="deathnote"] h1{
   text-shadow:0 2px 0 #000,0 0 18px rgba(179,38,57,.38);
 }
 
+/* Smooth, coordinated mode changes */
+body,header,.panel,.panel-title,textarea,iframe,.hint,button,select,.brand-mark{
+  transition:background-color .72s ease,color .72s ease,border-color .72s ease,
+    box-shadow .72s ease,filter .72s ease,opacity .48s ease,transform .58s cubic-bezier(.2,.75,.25,1);
+}
+body.theme-changing .panel{animation:mode-arrive .68s cubic-bezier(.2,.75,.25,1) both}
+body.theme-changing header h1{animation:mode-title .68s ease both}
+@keyframes mode-arrive{0%{opacity:.68;transform:translateY(9px) scale(.992);filter:blur(2px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes mode-title{0%{opacity:.55;transform:translateY(-5px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ body,header,.panel,.panel-title,textarea,iframe,.hint,button,select,.brand-mark{transition:none!important}
+ body.theme-changing .panel,body.theme-changing header h1{animation:none!important}
+}
+
 </style>
 </head>
 <body data-theme="default">
@@ -174,7 +188,27 @@ function runCode(){
 }
 document.getElementById('run').addEventListener('click',runCode);
 document.getElementById('live').addEventListener('click',e=>{live=!live;e.currentTarget.textContent='Live preview: '+(live?'On':'Off');if(live)runCode();});
-document.getElementById('theme').addEventListener('change',e=>{document.body.dataset.theme=e.target.value;document.querySelector('meta[name="theme-color"]').content=e.target.value==='white'?'#ffffff':(e.target.value==='deathnote'?'#090909':'#29384b');runCode();});
+const deathNoteCue=new Audio('assets/death-note-cue.mp3');
+deathNoteCue.preload='auto';
+function playDeathNoteCue(){
+  deathNoteCue.pause();
+  deathNoteCue.currentTime=0;
+  deathNoteCue.volume=1;
+  const playback=deathNoteCue.play();
+  if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+}
+document.getElementById('theme').addEventListener('change',e=>{
+  const nextTheme=e.target.value;
+  document.body.dataset.theme=nextTheme;
+  document.body.classList.remove('theme-changing');
+  void document.body.offsetWidth;
+  document.body.classList.add('theme-changing');
+  window.clearTimeout(window.__elabsThemeTimer);
+  window.__elabsThemeTimer=window.setTimeout(()=>document.body.classList.remove('theme-changing'),760);
+  document.querySelector('meta[name="theme-color"]').content=nextTheme==='white'?'#ffffff':(nextTheme==='deathnote'?'#090909':'#29384b');
+  if(nextTheme==='deathnote')playDeathNoteCue();
+  runCode();
+});
 editor.addEventListener('input',()=>{status.textContent='Edited';if(live)runCode();});
 editor.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCode();}
