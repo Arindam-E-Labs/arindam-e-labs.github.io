@@ -203,8 +203,8 @@ function playDeathNoteCue(){
   deathNoteCueReady.then(()=>{
     deathNoteCue.pause();
     deathNoteCue.currentTime=0;
-    deathNoteCue.playbackRate=1/3;
-    deathNoteCue.volume=1;
+    deathNoteCue.playbackRate=1;
+    deathNoteCue.volume=0.22;
     const playback=deathNoteCue.play();
     if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
   });
