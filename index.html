@@ -143,23 +143,7 @@ body.theme-changing header h1{animation:mode-title .68s ease both}
       background: transparent;
       color: inherit;
     }
-    @import url('https://fonts.cdnfonts.com/css/death-note-font');
     h1 { color: var(--elabs-accent, #8fa8c8); }
-    .death-note-logo {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 190px;
-      height: 190px;
-      margin: 12px auto 4px;
-      color: #f4eee9;
-      font-family: "Death Note Font", "Times New Roman", serif;
-      font-size: 172px;
-      line-height: 1;
-      font-weight: 400;
-      text-shadow: 3px 3px 0 #650b15, 0 0 22px rgba(179, 38, 57, .45);
-      filter: drop-shadow(0 8px 12px rgba(0,0,0,.5));
-    }
     button {
       padding: 10px 18px;
       border: 0;
@@ -171,7 +155,7 @@ body.theme-changing header h1{animation:mode-title .68s ease both}
   </style>
 </head>
 <body>
-  <div class="death-note-logo" role="img" aria-label="Death Note L logo">L</div>
+  <h1>Hello, world! 👋</h1>
   <p>Edit this HTML and click Run to see your page.</p>
   <button onclick="alert('It works!')">Click me</button>
 </body>
@@ -195,6 +179,10 @@ function runCode(){
   const palette={default:{bg:'#29384b',fg:'#f1f5f9',accent:'#8fa8c8',scheme:'dark'},white:{bg:'#ffffff',fg:'#172033',accent:'#2563eb',scheme:'light'},deathnote:{bg:'#171313',fg:'#f2e9e6',accent:'#b52a39',scheme:'dark'}}[theme]||{bg:'#29384b',fg:'#f1f5f9',accent:'#8fa8c8',scheme:'dark'};
   const defaults='<style id="elabs-theme-defaults">:root{--elabs-accent:'+palette.accent+'}html,body{background:'+palette.bg+' !important;color:'+palette.fg+' !important;color-scheme:'+palette.scheme+'}body{margin:8px}</style>';
   let source=editor.value;
+  if(theme==='deathnote'){
+    const deathNoteLogo='<div style="text-align:center;margin:18px auto 8px"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NDMgNzkzIj48cmVjdCB3aWR0aD0iOTQzIiBoZWlnaHQ9Ijc5MyIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0gMTk3IDE5IEwgMTY2IDQ2IEwgMTQ0IDc2IEwgMTMyIDEwMiBMIDEzMSAxMTcgTCAxMzUgMTIzIEwgMTQ2IDEyNCBMIDE2OCA5NiBMIDE5MSA4OCBMIDIyMyA5MSBMIDI2MyAxMDYgTCAzMDAgMTEzIEwgMzM5IDExMiBMIDM2MSAxMDggTCAzODIgMTAwIEwgMzkzIDEwMSBMIDM5MSAxMDkgTCAzNzQgMTI3IEwgMzU4IDE1MSBMIDMzOCAxOTggTCAzMjggMjQ4IEwgMzI3IDI3NCBMIDMzMiAzMDQgTCAzMzAgMzIzIEwgMzI3IDMyNiBMIDI3NyAzMzAgTCAyNTAgMzQwIEwgMjMxIDM1MiBMIDIxOSAzNjQgTCAyMTAgMzc5IEwgMjEwIDM4MyBMIDIxNSAzODcgTCAyNTkgMzg2IEwgMjgyIDM5MSBMIDMwOCA0MDYgTCAzMjYgNDI3IEwgMzQxIDQ1OSBMIDM0MSA0NjkgTCAzMzYgNDc1IEwgMzEzIDQ3MiBMIDI3OSA0NzQgTCAyNTQgNDg1IEwgMjQ4IDQ5MiBMIDI0OCA0OTggTCAyNTcgNTA2IEwgMjk4IDUyMCBMIDMyOCA1NDYgTCAzNDIgNTczIEwgMzQ0IDYwMSBMIDMzMSA2NTIgTCAzMTIgNjgzIEwgMjcwIDcyOCBMIDIyOSA3NjIgTCAyMDMgNzc5IEwgMTk5IDc4NSBMIDE5OSA3OTIgTCAyMjUgNzkyIEwgMjgyIDc2MCBMIDM0NSA3MzYgTCA0MDcgNzIxIEwgNDQwIDcxOCBMIDUxNSA3MjAgTCA1NzQgNzMxIEwgNjAzIDc0MCBMIDY0MSA3NTcgTCA2NjMgNzcwIEwgNjkwIDc5MiBMIDcwOSA3OTIgTCA4MDggNjkyIEwgODE0IDY4MSBMIDgxNCA2NzQgTCA4MTAgNjY4IEwgODAxIDY2NyBMIDc4NSA2ODQgTCA3NzAgNjg2IEwgNjkwIDY0NCBMIDY0NSA2MzAgTCA2MDUgNjI0IEwgNTQzIDYyNiBMIDQ5OCA2MzYgTCA0NjYgNjQ5IEwgNDUwIDY0OCBMIDQ1NiA2MzggTCA1MTUgNTc5IEwgNTUyIDUzMiBMIDU4NCA0NzcgTCA1OTYgNDQzIEwgNjAyIDQxMyBMIDYwNiAzNjMgTCA2MDMgMjgwIEwgNTkxIDE2MCBMIDU5MiAxMTQgTCA1OTggOTAgTCA2MTIgNjIgTCA2MzQgMzkgTCA2NjIgMjUgTCA2OTUgMjIgTCA3MDEgMTYgTCA3MDEgOSBMIDY5MSAyIEwgNjQ1IDMgTCA2MDUgMTAgTCA1ODAgMTkgTCA1NDQgNDEgTCA1MjIgNjQgTCA1MDcgODggTCA0OTQgMTIyIEwgNDg4IDE2MiBMIDQ4OCAyNDEgTCA1MDEgMzg5IEwgNDk4IDQ0NSBMIDQ5MSA0OTAgTCA0NzEgNTUwIEwgNDQyIDYwMyBMIDQwMyA2NTIgTCAzNzUgNjc1IEwgMzcyIDY3MyBMIDM3NCA2NTggTCA0MTEgNTk1IEwgNDMxIDU0OSBMIDQ0MiA1MTIgTCA0NTEgNDYzIEwgNDU0IDQzMSBMIDQ1MyAzNzcgTCA0MzYgMjA4IEwgNDM4IDE1OSBMIDQ0NCAxMzAgTCA0NTcgOTUgTCA0NzUgNjMgTCA1MDYgMjggTCA1MjcgMTMgTCA1MjggNiBMIDUyMyAwIEwgNTE3IDAgTCA0NjQgMzAgTCA0MjcgNDAgTCAzOTAgMzggTCAzMjYgMTEgTCAyODUgMCBMIDI0MyAwIEwgMjIyIDYgWiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==" alt="Death Note L logo" style="display:block;width:min(78vw,360px);height:auto;margin:0 auto"></div>';
+    source=source.replace('<h1>Hello, world! 👋</h1>',deathNoteLogo);
+  }
   if(/<head\b[^>]*>/i.test(source)) source=source.replace(/<head\b[^>]*>/i,match=>match+defaults);
   else if(/<html\b[^>]*>/i.test(source)) source=source.replace(/<html\b[^>]*>/i,match=>match+'<head>'+defaults+'</head>');
   else source=defaults+source;
