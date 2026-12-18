@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#101827">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/death-note-font" rel="stylesheet">
 <title>E-Labs HTML Decoder | Arindam E-Labs</title>
 <style>
 *{box-sizing:border-box}
@@ -25,7 +26,7 @@ body[data-theme="default"] .panel-title{background:#71839a!important;color:#fff;
 textarea{flex:1;width:100%;resize:none;border:0;outline:0;padding:16px;color:var(--text);background:var(--editor);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre}
 iframe{flex:1;width:100%;min-height:0;border:0;background:var(--preview-bg);color:var(--preview-fg)}.hint{padding:8px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
 body[data-theme="deathnote"]{background-image:radial-gradient(ellipse at 85% 8%,rgba(125,18,28,.18),transparent 35%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px)}
-body[data-theme="deathnote"] h1{font-family:"UnifrakturMaguntia",Georgia,serif;letter-spacing:.09em;text-transform:uppercase;text-shadow:0 0 18px rgba(162,15,32,.38)}
+body[data-theme="deathnote"] h1{font-family:"Death Note Font","Cormorant Garamond",Georgia,serif;letter-spacing:.035em;text-transform:none;text-shadow:0 0 18px rgba(162,15,32,.38)}
 body[data-theme="deathnote"] header{border-bottom:1px solid #6d1722;box-shadow:0 4px 24px #000}
 body[data-theme="deathnote"] .panel{border-color:#493a38;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 body[data-theme="deathnote"] .panel-title{border-bottom:1px solid #6d1722;background:linear-gradient(90deg,#000,#16090b)}
@@ -66,6 +67,28 @@ body[data-theme="deathnote"] button.primary{background:linear-gradient(135deg,#9
 body[data-theme="deathnote"] textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 @media(max-width:760px){main{padding:10px;gap:10px}.panel{min-height:360px}header{padding:12px}.actions{gap:7px}button,select{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Theme-specific decoder branding typography */
+body[data-theme="default"] h1,
+body[data-theme="white"] h1{
+  font-family:"Space Grotesk",system-ui,sans-serif;
+  font-size:clamp(19px,2vw,23px);
+  font-weight:700;
+  letter-spacing:-.055em;
+  line-height:1.15;
+}
+body[data-theme="default"] h1{color:#f4f7fc;text-shadow:0 2px 16px rgba(120,167,232,.18)}
+body[data-theme="white"] h1{color:#172033;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+body[data-theme="deathnote"] h1{
+  font-family:"Death Note Font","Cormorant Garamond",Georgia,serif;
+  font-size:clamp(25px,3vw,34px);
+  font-weight:500;
+  letter-spacing:.015em;
+  line-height:1.05;
+  text-transform:none;
+  text-shadow:0 2px 0 #000,0 0 18px rgba(179,38,57,.38);
+}
 
 </style>
 </head>
