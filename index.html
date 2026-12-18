@@ -7,7 +7,7 @@
 <title>E-Labs HTML Decoder | Arindam E-Labs</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--page:#111827;--header:#0b0b0b;--panel:#172033;--bar:#000;--bar-text:#f8fafc;--border:#334155;--text:#e5e7eb;--muted:#94a3b8;--editor:#0f172a;--button:#334155;--accent:#2563eb;--preview-bg:#111827;--preview-fg:#e5e7eb}
+:root{color-scheme:dark;--page:#202b3b;--header:#121b2a;--panel:#29364a;--bar:#000;--bar-text:#f8fafc;--border:#46566e;--text:#f1f5f9;--muted:#b3c0d1;--editor:#182438;--button:#40516a;--accent:#3478f6;--preview-bg:#202b3b;--preview-fg:#f1f5f9}
 body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--page);color:var(--text);min-height:100vh;transition:background .2s,color .2s}
 body[data-theme="white"]{color-scheme:light;--page:#f1f5f9;--header:#fff;--panel:#fff;--bar:#000;--bar-text:#fff;--border:#cbd5e1;--text:#172033;--muted:#64748b;--editor:#fff;--button:#475569;--accent:#2563eb;--preview-bg:#fff;--preview-fg:#172033}
 body[data-theme="deathnote"]{color-scheme:dark;--page:#090909;--header:#000;--panel:#151515;--bar:#000;--bar-text:#f5f5f5;--border:#555;--text:#eee;--muted:#aaa;--editor:#080808;--button:#292929;--accent:#a20f20;--preview-bg:#100d0d;--preview-fg:#eee8e3}
@@ -97,7 +97,7 @@ let live=false;
 function runCode(){
   const theme=document.body.dataset.theme;
   const palette={dark:{bg:'#111827',fg:'#e5e7eb',scheme:'dark'},white:{bg:'#ffffff',fg:'#172033',scheme:'light'},deathnote:{bg:'#100d0d',fg:'#eee8e3',scheme:'dark'}}[theme]||{bg:'#111827',fg:'#e5e7eb',scheme:'dark'};
-  const defaults='<style>html,body{background:'+palette.bg+';color:'+palette.fg+';color-scheme:'+palette.scheme+'}body{margin:8px}</style>';
+  const defaults='<style id="elabs-theme-defaults">html,body{background:'+palette.bg+' !important;color:'+palette.fg+' !important;color-scheme:'+palette.scheme+'}body{margin:8px}</style>';
   let source=editor.value;
   if(/<head\b[^>]*>/i.test(source)) source=source.replace(/<head\b[^>]*>/i,match=>match+defaults);
   else if(/<html\b[^>]*>/i.test(source)) source=source.replace(/<html\b[^>]*>/i,match=>match+'<head>'+defaults+'</head>');
