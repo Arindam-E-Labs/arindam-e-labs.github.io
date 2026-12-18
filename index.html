@@ -190,13 +190,30 @@ document.getElementById('run').addEventListener('click',runCode);
 document.getElementById('live').addEventListener('click',e=>{live=!live;e.currentTarget.textContent='Live preview: '+(live?'On':'Off');if(live)runCode();});
 const deathNoteCue=new Audio('assets/OST_Death_Note_-_R_s_Theme_(mp3.pm).mp3');
 deathNoteCue.preload='auto';
+let deathNoteFadeFrame=0;
 function playDeathNoteCue(){
+  cancelAnimationFrame(deathNoteFadeFrame);
   deathNoteCue.pause();
   deathNoteCue.currentTime=0;
   deathNoteCue.playbackRate=1;
   deathNoteCue.volume=0.22;
   const playback=deathNoteCue.play();
-  if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+  if(playback&&typeof playback.then==='function'){
+    playback.then(()=>{
+      const fadeAndStop=()=>{
+        const elapsed=deathNoteCue.currentTime;
+        if(elapsed>=14){
+          deathNoteCue.pause();
+          deathNoteCue.currentTime=0;
+          deathNoteCue.volume=0;
+          return;
+        }
+        deathNoteCue.volume=0.22*Math.max(0,1-elapsed/14);
+        deathNoteFadeFrame=requestAnimationFrame(fadeAndStop);
+      };
+      deathNoteFadeFrame=requestAnimationFrame(fadeAndStop);
+    }).catch(()=>{});
+  }
 }
 document.getElementById('theme').addEventListener('change',e=>{
   const nextTheme=e.target.value;
