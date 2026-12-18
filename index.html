@@ -28,6 +28,10 @@ textarea{flex:1;width:100%;resize:none;border:0;outline:0;padding:16px;color:var
 iframe{flex:1;width:100%;min-height:0;border:0;background:var(--preview-bg);color:var(--preview-fg)}.hint{padding:8px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
 body[data-theme="deathnote"]{background-image:radial-gradient(ellipse at 85% 8%,rgba(125,18,28,.18),transparent 35%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px)}
 body[data-theme="deathnote"] .brand-mark{width:42px;height:42px;flex-basis:42px;font-size:34px}
+.deathnote-mark{display:none}
+body[data-theme="deathnote"] .puzzle-mark{display:none}
+body[data-theme="deathnote"] .deathnote-mark{display:inline-block;width:42px;height:42px;flex:0 0 42px;filter:drop-shadow(0 0 7px rgba(179,38,57,.38))}
+
 body[data-theme="deathnote"] h1{font-family:"Death Note Font","Cormorant Garamond",Georgia,serif;letter-spacing:.035em;text-transform:none;text-shadow:0 0 18px rgba(162,15,32,.38)}
 body[data-theme="deathnote"] header{border-bottom:1px solid #6d1722;box-shadow:0 4px 24px #000}
 body[data-theme="deathnote"] .panel{border-color:#493a38;box-shadow:0 8px 28px rgba(0,0,0,.5)}
@@ -96,7 +100,7 @@ body[data-theme="deathnote"] h1{
 </head>
 <body data-theme="default">
 <header>
-  <h1><span class="brand-mark" role="img" aria-label="Puzzle piece">🧩</span> E-Labs HTML Decoder</h1>
+  <h1><span class="brand-mark puzzle-mark" role="img" aria-label="Puzzle piece">🧩</span><svg class="brand-mark deathnote-mark" viewBox="0 0 64 64" role="img" aria-label="Death Note puzzle emblem" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dn" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4e9e7"/><stop offset=".48" stop-color="#9f1528"/><stop offset="1" stop-color="#35070d"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M24 5h9c-3 8 1 13 7 13 5 0 8-4 7-9l12 12-9 9c-7-3-13 1-13 7 0 5 4 8 9 7L34 59 23 48c2-7-1-12-7-12-5 0-8 4-7 9L5 42V24l10-10c-1 5 2 9 7 9s9-4 7-9z" fill="#090707" stroke="url(#dn)" stroke-width="2.2" stroke-linejoin="round" filter="url(#glow)"/><path d="M22 17l8 9-5 15 10-9 7 8-5-15 9-7-13 3z" fill="#eee8e3" opacity=".72"/><path d="M27 31l4 2 5-4-2 7-7 4 2-6z" fill="#a20f20"/><circle cx="30" cy="33" r="1.3" fill="#fff"/><path d="M12 52l4-2m29 5 6-5" stroke="#b32639" stroke-width="1.5" stroke-linecap="round"/></svg> E-Labs HTML Decoder</h1>
   <div class="actions">
     <label for="theme" style="font-size:13px;font-weight:650">Background</label>
     <select id="theme" aria-label="Choose background theme">
