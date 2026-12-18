@@ -143,7 +143,23 @@ body.theme-changing header h1{animation:mode-title .68s ease both}
       background: transparent;
       color: inherit;
     }
+    @import url('https://fonts.cdnfonts.com/css/death-note-font');
     h1 { color: var(--elabs-accent, #8fa8c8); }
+    .death-note-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 190px;
+      height: 190px;
+      margin: 12px auto 4px;
+      color: #f4eee9;
+      font-family: "Death Note Font", "Times New Roman", serif;
+      font-size: 172px;
+      line-height: 1;
+      font-weight: 400;
+      text-shadow: 3px 3px 0 #650b15, 0 0 22px rgba(179, 38, 57, .45);
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,.5));
+    }
     button {
       padding: 10px 18px;
       border: 0;
@@ -155,7 +171,7 @@ body.theme-changing header h1{animation:mode-title .68s ease both}
   </style>
 </head>
 <body>
-  <h1>Hello, world! 👋</h1>
+  <div class="death-note-logo" role="img" aria-label="Death Note L logo">L</div>
   <p>Edit this HTML and click Run to see your page.</p>
   <button onclick="alert('It works!')">Click me</button>
 </body>
