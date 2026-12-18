@@ -3,25 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0b0b0b">
 <title>E-Labs HTML Decoder | Arindam E-Labs</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#111827;color:#e5e7eb;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#0b1220;border-bottom:1px solid #293449}
-h1{margin:0;font-size:18px;font-weight:700}.actions{display:flex;flex-wrap:wrap;gap:8px}
-button{border:0;border-radius:8px;padding:9px 13px;font-weight:650;cursor:pointer;background:#334155;color:white}button.primary{background:#2563eb}button:hover{filter:brightness(1.12)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--page:#111827;--header:#0b0b0b;--panel:#172033;--bar:#000;--bar-text:#f8fafc;--border:#334155;--text:#e5e7eb;--muted:#94a3b8;--editor:#0f172a;--button:#334155;--accent:#2563eb}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--page);color:var(--text);min-height:100vh;transition:background .2s,color .2s}
+body[data-theme="white"]{color-scheme:light;--page:#f1f5f9;--header:#fff;--panel:#fff;--bar:#000;--bar-text:#fff;--border:#cbd5e1;--text:#172033;--muted:#64748b;--editor:#fff;--button:#475569;--accent:#2563eb}
+body[data-theme="deathnote"]{color-scheme:dark;--page:#090909;--header:#000;--panel:#151515;--bar:#000;--bar-text:#f5f5f5;--border:#555;--text:#eee;--muted:#aaa;--editor:#080808;--button:#292929;--accent:#8f1018}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--header);border-bottom:1px solid var(--border)}
+h1{margin:0;font-size:18px;font-weight:700}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-weight:650;cursor:pointer;background:var(--button);color:#fff;font:inherit}
+select{font-size:13px}button.primary{background:var(--accent);border-color:var(--accent)}button:hover,select:hover{filter:brightness(1.12)}
 main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;height:calc(100vh - 64px);min-height:440px}
-.panel{min-width:0;display:flex;flex-direction:column;border:1px solid #334155;border-radius:12px;overflow:hidden;background:#172033}
-.panel-title{padding:10px 13px;font-size:13px;font-weight:700;letter-spacing:.04em;color:#cbd5e1;background:#1e293b;border-bottom:1px solid #334155;display:flex;justify-content:space-between}
-textarea{flex:1;width:100%;resize:none;border:0;outline:0;padding:16px;color:#e5e7eb;background:#0f172a;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre}
-iframe{flex:1;width:100%;border:0;background:white}.hint{padding:8px 12px;color:#94a3b8;font-size:12px;border-top:1px solid #334155}
-@media(max-width:760px){main{grid-template-columns:1fr;height:auto}.panel{min-height:420px}header{align-items:flex-start;flex-direction:column}}
+.panel{min-width:0;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel)}
+.panel-title{padding:10px 13px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--bar-text);background:#000;border-bottom:1px solid #333;display:flex;justify-content:space-between}
+textarea{flex:1;width:100%;resize:none;border:0;outline:0;padding:16px;color:var(--text);background:var(--editor);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre}
+iframe{flex:1;width:100%;border:0;background:white}.hint{padding:8px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
+body[data-theme="deathnote"] h1{font-family:Georgia,serif;letter-spacing:.04em}
+body[data-theme="deathnote"] .panel{box-shadow:0 0 0 1px #292929}
+@media(max-width:760px){main{grid-template-columns:1fr;height:auto}.panel{min-height:420px}header{align-items:flex-start;flex-direction:column}.actions{width:100%}}
 </style>
 </head>
-<body>
+<body data-theme="dark">
 <header>
   <h1>🧩 E-Labs HTML Decoder</h1>
   <div class="actions">
+    <label for="theme" style="font-size:13px;font-weight:650">Background</label>
+    <select id="theme" aria-label="Choose background theme">
+      <option value="dark">Dark</option>
+      <option value="white">White</option>
+      <option value="deathnote">Death Note</option>
+    </select>
     <button class="primary" id="run">▶ Run</button>
     <button id="live">Live preview: Off</button>
     <button id="reset">Reset</button>
@@ -76,6 +89,7 @@ let live=false;
 function runCode(){preview.srcdoc=editor.value;status.textContent='Ran just now';}
 document.getElementById('run').addEventListener('click',runCode);
 document.getElementById('live').addEventListener('click',e=>{live=!live;e.currentTarget.textContent='Live preview: '+(live?'On':'Off');if(live)runCode();});
+document.getElementById('theme').addEventListener('change',e=>{document.body.dataset.theme=e.target.value;document.querySelector('meta[name="theme-color"]').content=e.target.value==='white'?'#ffffff':'#000000';});
 editor.addEventListener('input',()=>{status.textContent='Edited';if(live)runCode();});
 editor.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCode();}
