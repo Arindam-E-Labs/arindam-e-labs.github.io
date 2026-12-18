@@ -7,9 +7,9 @@
 <title>E-Labs HTML Decoder | Arindam E-Labs</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--page:#263449;--header:#34445b;--panel:#35465d;--bar:#71839a;--bar-text:#f8fafc;--border:#526780;--text:#f1f5f9;--muted:#c0ccda;--editor:#26364c;--button:#50647e;--accent:#3478f6;--preview-bg:#263449;--preview-fg:#f1f5f9}
+:root{color-scheme:dark;--page:#29384b;--header:#35465b;--panel:#35465b;--bar:#657991;--bar-text:#f8fafc;--border:#53677f;--text:#f1f5f9;--muted:#c0ccda;--editor:#2d3e53;--button:#526780;--accent:#8fa8c8;--preview-bg:#29384b;--preview-fg:#f1f5f9}
 body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--page);color:var(--text);min-height:100vh;transition:background .2s,color .2s}
-body[data-theme="white"]{color-scheme:light;--page:#f1f5f9;--header:#fff;--panel:#fff;--bar:#000;--bar-text:#fff;--border:#cbd5e1;--text:#172033;--muted:#64748b;--editor:#fff;--button:#475569;--accent:#2563eb;--preview-bg:#fff;--preview-fg:#172033}
+body[data-theme="white"]{color-scheme:light;--page:#f1f5f9;--header:#fff;--panel:#fff;--bar:#e2e8f0;--bar-text:#172033;--border:#cbd5e1;--text:#172033;--muted:#64748b;--editor:#fff;--button:#475569;--accent:#2563eb;--preview-bg:#fff;--preview-fg:#172033}
 body[data-theme="deathnote"]{color-scheme:dark;--page:#090909;--header:#000;--panel:#151515;--bar:#000;--bar-text:#f5f5f5;--border:#555;--text:#eee;--muted:#aaa;--editor:#080808;--button:#292929;--accent:#a20f20;--preview-bg:#100d0d;--preview-fg:#eee8e3}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--header);border-bottom:1px solid var(--border)}
 h1{margin:0;font-size:18px;font-weight:700}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -18,7 +18,7 @@ select{font-size:13px}button.primary{background:var(--accent);border-color:var(-
 main{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;height:calc(100vh - 64px);min-height:440px}
 .panel{min-width:0;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel)}
 .panel-title{padding:10px 13px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--bar-text);background:var(--bar);border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
-body[data-theme="dark"] .panel-title{background:#71839a!important;color:#fff;border-bottom-color:#8da0b8}
+body[data-theme="default"] .panel-title{background:#71839a!important;color:#fff;border-bottom-color:#8da0b8}
 textarea{flex:1;width:100%;resize:none;border:0;outline:0;padding:16px;color:var(--text);background:var(--editor);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre}
 iframe{flex:1;width:100%;min-height:0;border:0;background:var(--preview-bg);color:var(--preview-fg)}.hint{padding:8px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
 body[data-theme="deathnote"]{background-image:radial-gradient(ellipse at 85% 8%,rgba(125,18,28,.18),transparent 35%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px)}
@@ -34,13 +34,13 @@ body[data-theme="deathnote"] .hint{background:#0b0a0a}
 @media(max-width:760px){main{grid-template-columns:1fr;height:auto}.panel{min-height:420px}header{align-items:flex-start;flex-direction:column}.actions{width:100%}}
 </style>
 </head>
-<body data-theme="dark">
+<body data-theme="default">
 <header>
   <h1>🧩 E-Labs HTML Decoder</h1>
   <div class="actions">
     <label for="theme" style="font-size:13px;font-weight:650">Background</label>
     <select id="theme" aria-label="Choose background theme">
-      <option value="dark">Dark</option>
+      <option value="default">Default</option>
       <option value="white">White</option>
       <option value="deathnote">Death Note</option>
     </select>
@@ -64,7 +64,7 @@ body[data-theme="deathnote"] .hint{background:#0b0a0a}
       padding: 50px;
       background: transparent;\n      color: inherit;
     }
-    h1 { color: #2563eb; }
+    h1 { color: var(--elabs-accent, #8fa8c8); }
     button {
       padding: 10px 18px;
       border: 0;
@@ -97,8 +97,8 @@ const starter=editor.value;
 let live=false;
 function runCode(){
   const theme=document.body.dataset.theme;
-  const palette={dark:{bg:'#202b3b',fg:'#f1f5f9',scheme:'dark'},white:{bg:'#ffffff',fg:'#172033',scheme:'light'},deathnote:{bg:'#171313',fg:'#f2e9e6',scheme:'dark'}}[theme]||{bg:'#111827',fg:'#e5e7eb',scheme:'dark'};
-  const defaults='<style id="elabs-theme-defaults">html,body{background:'+palette.bg+' !important;color:'+palette.fg+' !important;color-scheme:'+palette.scheme+'}body{margin:8px}</style>';
+  const palette={default:{bg:'#29384b',fg:'#f1f5f9',accent:'#8fa8c8',scheme:'dark'},white:{bg:'#ffffff',fg:'#172033',accent:'#2563eb',scheme:'light'},deathnote:{bg:'#171313',fg:'#f2e9e6',accent:'#b52a39',scheme:'dark'}}[theme]||{bg:'#29384b',fg:'#f1f5f9',accent:'#8fa8c8',scheme:'dark'};
+  const defaults='<style id="elabs-theme-defaults">:root{--elabs-accent:'+palette.accent+'}html,body{background:'+palette.bg+' !important;color:'+palette.fg+' !important;color-scheme:'+palette.scheme+'}body{margin:8px}</style>';
   let source=editor.value;
   if(/<head\b[^>]*>/i.test(source)) source=source.replace(/<head\b[^>]*>/i,match=>match+defaults);
   else if(/<html\b[^>]*>/i.test(source)) source=source.replace(/<html\b[^>]*>/i,match=>match+'<head>'+defaults+'</head>');
@@ -109,7 +109,7 @@ function runCode(){
 }
 document.getElementById('run').addEventListener('click',runCode);
 document.getElementById('live').addEventListener('click',e=>{live=!live;e.currentTarget.textContent='Live preview: '+(live?'On':'Off');if(live)runCode();});
-document.getElementById('theme').addEventListener('change',e=>{document.body.dataset.theme=e.target.value;document.querySelector('meta[name="theme-color"]').content=e.target.value==='white'?'#ffffff':'#000000';runCode();});
+document.getElementById('theme').addEventListener('change',e=>{document.body.dataset.theme=e.target.value;document.querySelector('meta[name="theme-color"]').content=e.target.value==='white'?'#ffffff':(e.target.value==='deathnote'?'#090909':'#29384b');runCode();});
 editor.addEventListener('input',()=>{status.textContent='Edited';if(live)runCode();});
 editor.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCode();}
