@@ -188,26 +188,15 @@ function runCode(){
 }
 document.getElementById('run').addEventListener('click',runCode);
 document.getElementById('live').addEventListener('click',e=>{live=!live;e.currentTarget.textContent='Live preview: '+(live?'On':'Off');if(live)runCode();});
-const deathNoteCue=new Audio();
+const deathNoteCue=new Audio('assets/OST_Death_Note_-_R_s_Theme_(mp3.pm).mp3');
 deathNoteCue.preload='auto';
-const deathNoteCueReady=fetch('assets/death-note-cue.mp3.b64')
-  .then(response=>{if(!response.ok)throw new Error('Audio cue unavailable');return response.text();})
-  .then(encoded=>{
-    const binary=atob(encoded.trim());
-    const bytes=new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-    deathNoteCue.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
-    deathNoteCue.load();
-  }).catch(()=>{});
 function playDeathNoteCue(){
-  deathNoteCueReady.then(()=>{
-    deathNoteCue.pause();
-    deathNoteCue.currentTime=0;
-    deathNoteCue.playbackRate=1;
-    deathNoteCue.volume=0.22;
-    const playback=deathNoteCue.play();
-    if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
-  });
+  deathNoteCue.pause();
+  deathNoteCue.currentTime=0;
+  deathNoteCue.playbackRate=1;
+  deathNoteCue.volume=0.22;
+  const playback=deathNoteCue.play();
+  if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
 }
 document.getElementById('theme').addEventListener('change',e=>{
   const nextTheme=e.target.value;
