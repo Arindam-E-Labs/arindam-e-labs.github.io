@@ -99,8 +99,8 @@ function runCode(){
   const palette={dark:{bg:'#111827',fg:'#e5e7eb',scheme:'dark'},white:{bg:'#ffffff',fg:'#172033',scheme:'light'},deathnote:{bg:'#100d0d',fg:'#eee8e3',scheme:'dark'}}[theme]||{bg:'#111827',fg:'#e5e7eb',scheme:'dark'};
   const defaults='<style>html,body{background:'+palette.bg+';color:'+palette.fg+';color-scheme:'+palette.scheme+'}body{margin:8px}</style>';
   let source=editor.value;
-  if(/<head\\b[^>]*>/i.test(source)) source=source.replace(/<head\\b[^>]*>/i,match=>match+defaults);
-  else if(/<html\\b[^>]*>/i.test(source)) source=source.replace(/<html\\b[^>]*>/i,match=>match+'<head>'+defaults+'</head>');
+  if(/<head\b[^>]*>/i.test(source)) source=source.replace(/<head\b[^>]*>/i,match=>match+defaults);
+  else if(/<html\b[^>]*>/i.test(source)) source=source.replace(/<html\b[^>]*>/i,match=>match+'<head>'+defaults+'</head>');
   else source=defaults+source;
   preview.style.background=palette.bg;
   preview.srcdoc=source;
