@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#101827">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <title>E-Labs HTML Decoder | Arindam E-Labs</title>
 <style>
 *{box-sizing:border-box}
@@ -22,7 +25,7 @@ body[data-theme="default"] .panel-title{background:#71839a!important;color:#fff;
 textarea{flex:1;width:100%;resize:none;border:0;outline:0;padding:16px;color:var(--text);background:var(--editor);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre}
 iframe{flex:1;width:100%;min-height:0;border:0;background:var(--preview-bg);color:var(--preview-fg)}.hint{padding:8px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--border)}
 body[data-theme="deathnote"]{background-image:radial-gradient(ellipse at 85% 8%,rgba(125,18,28,.18),transparent 35%),repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px)}
-body[data-theme="deathnote"] h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:.09em;text-transform:uppercase;text-shadow:0 0 18px rgba(162,15,32,.38)}
+body[data-theme="deathnote"] h1{font-family:"UnifrakturMaguntia",Georgia,serif;letter-spacing:.09em;text-transform:uppercase;text-shadow:0 0 18px rgba(162,15,32,.38)}
 body[data-theme="deathnote"] header{border-bottom:1px solid #6d1722;box-shadow:0 4px 24px #000}
 body[data-theme="deathnote"] .panel{border-color:#493a38;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 body[data-theme="deathnote"] .panel-title{border-bottom:1px solid #6d1722;background:linear-gradient(90deg,#000,#16090b)}
@@ -32,6 +35,38 @@ body[data-theme="deathnote"] select:focus,body[data-theme="deathnote"] button:fo
 body[data-theme="deathnote"] textarea{caret-color:#e33b4d}
 body[data-theme="deathnote"] .hint{background:#0b0a0a}
 @media(max-width:760px){main{grid-template-columns:1fr;height:auto}.panel{min-height:420px}header{align-items:flex-start;flex-direction:column}.actions{width:100%}}
+
+/* Refined theme system */
+:root{--page:#111827;--header:#172235;--panel:#1b2940;--bar:#263954;--bar-text:#f8fafc;--border:#354a67;--text:#edf3fb;--muted:#aebed2;--editor:#0d1727;--button:#30445f;--accent:#78a7e8;--preview-bg:#111827;--preview-fg:#edf3fb}
+body{background-image:radial-gradient(ellipse at 12% 0%,rgba(80,130,200,.12),transparent 38%)}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.12)}
+h1{letter-spacing:-.025em}
+button,select{min-height:40px;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;border-radius:10px}
+button:hover,select:hover{transform:translateY(-1px);filter:brightness(1.12)}
+button:active{transform:translateY(0)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button.primary{box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 25%,transparent)}
+main{gap:16px;padding:16px}
+.panel{border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.12);transition:border-color .2s,box-shadow .2s}
+.panel:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 14px 36px rgba(0,0,0,.16)}
+.panel-title{padding:12px 15px;letter-spacing:.07em}
+textarea{font-size:13.5px;line-height:1.72;padding:20px;caret-color:var(--accent);scrollbar-color:var(--button) transparent}
+.hint{padding:10px 14px}
+body[data-theme="white"]{background-image:radial-gradient(ellipse at 10% 0%,rgba(37,99,235,.08),transparent 40%)}
+body[data-theme="white"] header{box-shadow:0 8px 24px rgba(15,23,42,.06)}
+body[data-theme="white"] .panel{box-shadow:0 10px 30px rgba(15,23,42,.07)}
+body[data-theme="white"] textarea{color:#172033}
+body[data-theme="deathnote"]{font-family:"Cormorant Garamond",Georgia,serif;--page:#090909;--header:#080808;--panel:#111;--bar:#090909;--bar-text:#eee;--border:#493438;--text:#eee8e3;--muted:#b5a5a2;--editor:#090909;--button:#21191a;--accent:#b32639;--preview-bg:#100d0d;--preview-fg:#eee8e3}
+body[data-theme="deathnote"] h1{font-size:27px;line-height:1.1;letter-spacing:.025em;text-transform:none}
+body[data-theme="deathnote"] .panel-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;letter-spacing:.14em}
+body[data-theme="deathnote"] button,body[data-theme="deathnote"] select{font-family:"Cormorant Garamond",Georgia,serif;font-size:16px}
+body[data-theme="deathnote"] .panel{background:linear-gradient(145deg,#171313,#0c0b0b);border-color:#493438}
+body[data-theme="deathnote"] .panel-title{background:linear-gradient(100deg,#080808,#1b0b0e)}
+body[data-theme="deathnote"] button.primary{background:linear-gradient(135deg,#9d1428,#4b0a14);box-shadow:0 0 18px rgba(179,38,57,.24)}
+body[data-theme="deathnote"] textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media(max-width:760px){main{padding:10px;gap:10px}.panel{min-height:360px}header{padding:12px}.actions{gap:7px}button,select{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body data-theme="default">
@@ -40,7 +75,7 @@ body[data-theme="deathnote"] .hint{background:#0b0a0a}
   <div class="actions">
     <label for="theme" style="font-size:13px;font-weight:650">Background</label>
     <select id="theme" aria-label="Choose background theme">
-      <option value="default">Default</option>
+      <option value="default">Dark</option>
       <option value="white">White</option>
       <option value="deathnote">Death Note</option>
     </select>
