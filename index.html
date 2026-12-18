@@ -96,7 +96,7 @@ const starter=editor.value;
 let live=false;
 function runCode(){
   const theme=document.body.dataset.theme;
-  const palette={dark:{bg:'#111827',fg:'#e5e7eb',scheme:'dark'},white:{bg:'#ffffff',fg:'#172033',scheme:'light'},deathnote:{bg:'#100d0d',fg:'#eee8e3',scheme:'dark'}}[theme]||{bg:'#111827',fg:'#e5e7eb',scheme:'dark'};
+  const palette={dark:{bg:'#202b3b',fg:'#f1f5f9',scheme:'dark'},white:{bg:'#ffffff',fg:'#172033',scheme:'light'},deathnote:{bg:'#171313',fg:'#f2e9e6',scheme:'dark'}}[theme]||{bg:'#111827',fg:'#e5e7eb',scheme:'dark'};
   const defaults='<style id="elabs-theme-defaults">html,body{background:'+palette.bg+' !important;color:'+palette.fg+' !important;color-scheme:'+palette.scheme+'}body{margin:8px}</style>';
   let source=editor.value;
   if(/<head\b[^>]*>/i.test(source)) source=source.replace(/<head\b[^>]*>/i,match=>match+defaults);
